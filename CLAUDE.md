@@ -19,6 +19,6 @@ A new exe is only needed when `app/boot.js`, Electron or `node_modules` changes:
 
 ## Rules
 - This repository is public. Never commit saves, `starter.gz`, keys or personal details.
-- Only ever read the user's save files.
+- Only `app/portal.js` may change a save: portal week only, backup first, checks before and after. Everything else only reads.
 - Results come from the save. Never ask the user to type in results.
 - Anything invented (personalities, trust, priorities) is labelled as Program HQ's own.

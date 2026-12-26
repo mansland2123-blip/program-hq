@@ -1,5 +1,5 @@
 const {app,BrowserWindow,ipcMain,dialog,shell,Menu,safeStorage}=require('electron');
-const fs=require('fs'),path=require('path'),{list,search,emulator}=require('./finder'),AI=require('./ai'),UP=require('./updater');
+const fs=require('fs'),path=require('path'),{list,search,emulator}=require('./finder'),AI=require('./ai'),UP=require('./updater'),TP=require('./portal');
 app.setAppUserModelId('ProgramHQ');
 let win,cfg={dir:null,provider:'claude',keys:{},models:{},base:'',feed:''};const opened=new Set();
 const file=()=>path.join(app.getPath('userData'),'settings.json');
@@ -17,6 +17,10 @@ h('info',info);
 h('pickDir',async()=>{const r=await dialog.showOpenDialog(win,{title:'Choose the RPCS3 savedata folder',properties:['openDirectory'],defaultPath:cfg.dir||undefined});if(r.canceled)return null;cfg.dir=r.filePaths[0];store();return info()});
 h('pickFile',async()=>{const r=await dialog.showOpenDialog(win,{title:'Open a dynasty save (USR-DATA)',properties:['openFile'],defaultPath:cfg.dir||undefined});if(r.canceled)return null;const p=r.filePaths[0];opened.add(p);return{name:path.basename(path.dirname(p)),path:p,m:Math.floor(fs.statSync(p).mtimeMs)}});
 h('read',p=>{if(!opened.has(p)&&!saves().some(s=>s.path===p))throw Error('That save is not in your folder.');return fs.promises.readFile(p)});
+const bdir=()=>path.join(app.getPath('userData'),'backups'),mine=p=>{if(!opened.has(p)&&!saves().some(s=>s.path===p))throw Error('That save is not in your folder.')};
+h('transfer',(p,m,mv)=>{try{mine(p);const ids=TP.apply(bdir(),p,m,mv);return{ok:true,ids,m:Math.floor(fs.statSync(p).mtimeMs)}}catch(e){return{ok:false,msg:e.message}}});
+h('backups',p=>{mine(p);return TP.backups(bdir(),p)});
+h('restore',(p,n)=>{try{mine(p);TP.restore(bdir(),p,n);return{ok:true}}catch(e){return{ok:false,msg:e.message}}});
 h('starter',()=>fs.promises.readFile(path.join(global.PHQ.base,'starter.gz')).catch(()=>null));
 h('setKey',(id,k)=>{if(!AI.PROV[id])return{ok:false,msg:'Unknown provider.'};if(!k){delete cfg.keys[id];if(id==='custom')cfg.base='';store();return{ok:true}}
   if(!safeStorage.isEncryptionAvailable()||(process.platform==='linux'&&safeStorage.getSelectedStorageBackend()==='basic_text'&&!process.env.PHQ_ROOT))return{ok:false,msg:'This computer cannot store the key safely, so it was not saved.'};

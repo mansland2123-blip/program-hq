@@ -1,4 +1,4 @@
-// Locates and reads dynasty saves. Never writes anything to the save folder.
+// Locates and reads dynasty saves. Never writes: only portal.js changes a save.
 const fs=require('fs'),path=require('path');
 const ls=d=>{try{return fs.readdirSync(d,{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name)}catch{return[]}};
 function list(dir){const out=[];const look=(d,name)=>{try{const p=path.join(d,'USR-DATA'),s=fs.statSync(p);if(s.size>1e6)out.push({name,path:p,m:Math.floor(s.mtimeMs)})}catch{}};

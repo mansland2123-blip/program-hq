@@ -32,6 +32,11 @@ See your whole board, who leads for each recruit and what your roster needs. The
 <td width="50%"><img src="docs/messages.png" alt="Texting a recruit"></td>
 </tr></table>
 
+### A transfer portal that changes your real dynasty
+During portal week, right after the season, bring in any player in the country who fits an open roster spot, or send your own guys out. Apply it, load your dynasty, and they're on the roster in the game. Your save is backed up before every change.
+
+![Transfer portal](docs/portal.png)
+
 ### Your team on the field, and theirs on film
 Starters laid out in formation, a personality for every player, and a scouting report on whoever is next.
 
@@ -79,7 +84,12 @@ Works with **Claude, OpenAI, Gemini, OpenRouter**, or a local server such as **O
 ## Good questions
 
 **Will it mess up my save?**
-No. It only reads save files and never writes to them. That also means texting a recruit won't change his interest in the game.
+The Transfer portal is the only part that changes a save, and only when you apply moves. It backs up your save first, checks the result, and lets you restore a backup from the portal's **Moves you made** tab. Everything else only reads, so texting a recruit won't change his interest in the game.
+
+The portal is new and has been tested in the game on one Revamped dynasty. Try it on a copy of your dynasty first.
+
+**How do I use the transfer portal?**
+It opens for one week, the first week after the season. Save in the game and go back to the **main menu**, apply your moves in Program HQ, then load the dynasty. If you stay in the dynasty, the game's next save wipes out the moves. Transfers use up roster spots, so the game may cut some recruits if you go over.
 
 **What's real and what's made up?**
 Scores, stats, ratings, rankings and recruiting interest come from your save. Personalities, trust, what each recruit cares about and everything anyone says to you are made up. Coaches are characters in your game, not the real people.
@@ -95,7 +105,7 @@ It was built with an NCAA Football 14 Revamped dynasty on RPCS3. It's early, so 
 
 ## For tinkerers
 
-It's an Electron app in plain JavaScript. The code is in [`app/`](app), and the save reader is in [`app/engine.js`](app/engine.js).
+It's an Electron app in plain JavaScript. The code is in [`app/`](app), the save reader is in [`app/engine.js`](app/engine.js), and the transfer code is in [`app/portal.js`](app/portal.js).
 
 ```
 cd app && npm ci

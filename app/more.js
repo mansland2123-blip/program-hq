@@ -15,7 +15,7 @@ function extend(R,w){const T=w.t.TGID,sec={};for(const r of R('CPRF'))sec[r.CCID
   for(const r of R('BCHH')){const n=B[r.BIDX],t=w.teams[r.TGID];if(!n||!t)continue;if(r.TGID===T)w.bowlWins[2013+r.SEYR]=n;if(/National Championship/.test(n))w.natl2[2013+r.SEYR]=t}
   w.cchamp={};for(const r of R('CCHH'))if(w.teams[r.TGID])(w.cchamp[2013+r.SEYR]??=[]).push([w.confs[r.CGID]||'',w.teams[r.TGID]]);
   const seen=new Set;w.wire=R('MCOV').filter(m=>m.MCTX&&w.teams[m.TGID]&&!seen.has(m.MCTX)&&seen.add(m.MCTX)).map(m=>({t:w.teams[m.TGID],h:m.MHTX||m.MCTX,b:m.MHTX?m.MCTX:'',wk:m.SEWN})).sort((a,b)=>b.wk-a.wk);
-  w.moved=R('TRAN').map(r=>({p:w.P[r.PGID],from:w.teams[r.PTID]})).filter(x=>x.p&&x.from&&w.teams[x.p.team]&&x.p.team!==x.from.TGID);
+  w.moved=R('TRAN').map(r=>({p:w.P[r.PGID],from:w.teams[r.PTID],sit:!r.TRYR})).filter(x=>x.p&&x.from&&w.teams[x.p.team]&&x.p.team!==x.from.TGID);
   return w}
 const recWho=s=>{if(/\([^)]*$/.test(s))s+=')';const m=/^(\d{4}) (.+)$/.exec(s);return m?`${m[2].replace('.','. ')} (${m[1]})`:s};
 /* ---------- scoring plays ---------- */

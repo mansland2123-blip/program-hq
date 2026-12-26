@@ -8,12 +8,13 @@ function parseTDB(buf){
   for(let i=0;i<n;i++){
     const o=base+d.getUint32(28+8*i),nf=u[o+28],F=[];
     for(let f=0;f<nf;f++){const q=o+40+16*f;F.push([nm(q+8),d.getUint32(q),d.getUint32(q+4),d.getUint32(q+12)])}
-    T[nm(24+8*i)]={F,len:d.getUint32(o+8),n:d.getUint16(o+22),at:o+40+16*nf};
+    T[nm(24+8*i)]={F,len:d.getUint32(o+8),bits:d.getUint32(o+12),n:d.getUint16(o+22),at:o+40+16*nf};
   }
   const cache={},dec=new TextDecoder('windows-1252');
   return name=>{
     if(cache[name])return cache[name];const t=T[name],out=[];if(!t)return out;
-    for(let r=0;r<t.n;r++){const p=t.at+r*t.len,R={};
+    for(let r=0;r<t.n;r++){const p=t.at+r*t.len,R={};if(t.bits%8&&u[p+t.len-1]&1)continue; // deleted row, waiting to be reused
+      
       for(const[k,ty,o,w]of t.F){
         if(ty===0){let e=p+(o>>3),z=e+(w>>3),x=e;while(x<z&&u[x])x++;R[k]=dec.decode(u.subarray(e,x))}
         else if(ty===3||ty===2){let v=0,b=o,l=w;while(l>0){const take=Math.min(8-(b&7),l);v=v*2**take+((u[p+(b>>3)]>>(8-(b&7)-take))&((1<<take)-1));b+=take;l-=take}
@@ -30,12 +31,13 @@ function build(buf){
   const R=parseTDB(buf),w={};
   const se=R('SEAI')[0],coach=R('COCH').find(c=>c.CFUC===1);
   if(!coach)throw Error('No user-controlled coach was found in this save.');
-  w.coach=coach;w.year=2013+se.SEYR;w.yi=se.SEYR;
+  w.off=se.SEWN===se.SEOW;w.pro=new Set(R('PPRO').map(r=>r.PGID));w.coach=coach;w.year=2013+se.SEYR;w.yi=se.SEYR;
   w.teams={};for(const t of R('TEAM'))w.teams[t.TGID]=t;
   w.t=w.teams[coach.TGID];w.role=['HC','OC','DC'][coach.COPS]||'HC';if(!w.t)throw Error('Your coach has no team in this save right now.');
   const T=w.t.TGID;
   w.conf=(R('CONF').find(c=>c.CGID===w.t.CGID)||{}).CNAM||'';
   w.P={};for(const p of R('PLAY')){w.P[p.PGID]={id:p.PGID,team:p.TGID,first:p.PFNA,last:p.PLNA,name:p.PFNA+' '+p.PLNA,no:p.PJEN,ovr:p.POVR,pos:POS[p.PPOS]||'ATH',yr:p.PYEA,rs:p.PRSD===2,h:p.PHGT,w:p.PWGT+160,st:state(p.RCHD),spd:p.PSPD,awr:p.PAWR,str:p.PSTR,agi:p.PAGI,acc:p.PACC,car:{}}}
+  w.size={};for(const p of Object.values(w.P))w.size[p.team]=(w.size[p.team]||0)+1;
   w.roster=Object.values(w.P).filter(p=>p.team===T).sort((a,b)=>b.ovr-a.ovr);
   for(const[tn,k]of[['PSOF','o'],['PSDE','d'],['PSKI','k']])for(const r of R(tn)){const p=w.P[r.PGID];if(p&&(p.team===T||tn==='PSOF')){(p.car[r.SEYR]??={})[k]=r}}
   const bowls={};for(const b of R('BOWL'))bowls[b.SEWN+'-'+b.SGNM]=b.BNME;

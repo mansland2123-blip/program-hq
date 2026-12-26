@@ -81,6 +81,8 @@ function brief(){const L=[],us=W.t.TDNA,R={HC:'head coach',OC:'offensive coordin
   if(W.heis.some(p=>p.team===T()))L.push('Heisman race: '+W.heis.filter(p=>p.team===T()).map(p=>`${p.name} is No. ${W.heis.indexOf(p)+1}`).join(', ')+'.');
   if(W.inj.length)L.push('Injured: '+W.inj.map(i=>i.p.name+' '+i.p.pos).join(', ')+'.');
   L.push(`Recruiting class ranked No. ${W.classR||'unranked'} with ${W.commits.length} commitments.`);
+  if(W.last?.sc)L.push('Scoring plays last game, in order (us-them): '+W.last.sc.map(s=>`${s.q>4?'OT':'Q'+s.q} ${s.us?us:W.last.opp.TDNA} ${playText(s)} ${s.u}-${s.o}`).join('; ')+'.');
+  const ch=chases().filter(c=>c.pct>=.85).slice(0,5);if(ch.length)L.push('School records: '+ch.map(c=>`${c.p.name} has ${c.v} ${chName(c)}, record is ${c.r.v}${c.done?' (broken)':''}`).join('; ')+'.');
   const pr=S.prom.filter(p=>['guarantee','stay'].includes(p.type)).slice(-3).map(p=>p.type==='guarantee'?`guaranteed a win over ${p.opp} (${p.res||'not decided yet'})`:`said they were staying at ${p.tn}`);if(pr.length)L.push('On the record, the coach '+pr.join('; ')+'.');
   const q=S.log.slice(-2).flatMap(l=>l.a.slice(0,3).map(a=>`"${a.t}"`));if(q.length)L.push('Recent quotes from the coach: '+q.join(' '));
   return L.join('\n')}

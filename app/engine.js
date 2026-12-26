@@ -85,7 +85,7 @@ function build(buf){
   w.classes=R('RCTC').filter(r=>r.RCTC>0&&w.teams[r.TGID]).map(r=>({t:w.teams[r.TGID],pts:r.RVRP,n:r.RCTC,s5:r.RC5S,s4:r.RC4S,s3:r.RC3S})).sort((a,b)=>b.pts-a.pts);w.classR=w.classes.findIndex(c=>c.t.TGID===T)+1;
   w.natl=k=>Object.values(w.P).filter(p=>p.car[w.yi]?.o).map(p=>[p,p.car[w.yi].o[k]]).sort((a,b)=>b[1]-a[1]).slice(0,5);
   w.bestOf=id=>Object.values(w.P).filter(p=>p.team===id).sort((a,b)=>b.ovr-a.ovr);
-  return w;
+  return extend(R,w);
 }
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -195,6 +195,8 @@ function questions(c){
     [A('I’m ready. When the right one calls, I’ll answer.',{media:6,fans:-4,admin:-4},'“I’m ready” to be a head coach'),A(`I have a job. I’m going to finish it here.`,{admin:7,fans:6,locker:5},`Coordinator commits to finishing at ${us}`,{prom:{type:'stay',tg:T(),tn:us}}),A('Ask my players if they’re ready. That’s who matters.',{locker:5,media:1},'Coordinator turns job talk to players')])}
   else if(W.W>=9&&W.L<=2)add(c.type==='pre'?10.8:7.5,`Bigger programs are going to call you. Are you staying at ${us}?`,[A('I’m not going anywhere. You can write that.',{admin:8,fans:8,locker:5},`Coach commits to ${us}`,{prom:{type:'stay',tg:T(),tn:us}}),A('I’m focused on this team. That’s my answer.',{media:-2,admin:-2},'Coach sidesteps job talk'),A('I’d be lying if I said I never listen.',{media:5,fans:-8,admin:-6,locker:-4},'Coach leaves door open')]);
   if(S.m.media<35)add(9.9,'You’ve been short with us lately. Is there a problem?',[A('No. That’s fair, and I’ll do better.',{media:9},'Coach clears the air with media'),A('Ask better questions.',{media:-8,fans:3},'“Ask better questions”'),A('I’m saving my energy for the players.',{locker:3,media:-1},'Coach: energy goes to players')]);
+  const sw=c.type==='post'&&Math.abs(g.mar)<=10&&swing(g)?.go;
+  if(sw&&sw.us&&sw.p)add(8.5,`${sw.p.name}’s ${sw.yd?sw.yd+'-yard ':''}${sw.ty===5?'field goal':'score'} ${when(sw)} put you ahead for good. What did you see on that play?`,[A(`${sw.p.first} made it work. The call was nothing special.`,{locker:4,media:1},`Coach credits ${sw.p.last} for the winner`),A('We practiced that exact look all week.',{media:3,fans:2},'Preparation pays off, coach says'),A('I saw a game we should have put away much earlier.',{locker:-3,fans:1,admin:2},'Coach unhappy it came down to one play')]);
   return Q.sort((a,b)=>b.s-a.s).slice(0,4)}
 function reconcile(){
   const g=W.last;if(W.rank&&g)S.ranks[g.key]??=W.rank;
@@ -231,6 +233,7 @@ function feed(){
     if(st)b+=` ${st.p.name} finished ${st.pa>4?'':'with '}${oline(st)}.`;const s2=f.o.find(l=>l!==st&&os(l)>9);if(s2)b+=` ${s2.p.name} added ${oline(s2)}.`;
     if(d&&ds(d)>5)b+=` On defense, ${d.p.name} had ${dline(d)}.`;
     if(f.half&&(f.comeback||f.blown))b+=` It was ${f.half[0]}-${f.half[1]} at the half.`;
+    if(g.mar<=10&&swingText(g))b+=' '+swingText(g);
     const a=prev&&S.ranks[prev.key],c=S.ranks[k];if(a&&c&&a!==c)b+=` ${us} moved from No. ${a} to No. ${c}.`;
     add(g.wk*10+5,h,b,`Week ${g.wk}`,1)});
   if(W.awards.length){const by={};for(const a of W.awards)(by[a.p.id]??=[]).push(a);for(const id in by){const p=W.P[id];add(800,`${p.name} wins the ${listy(by[id].map(a=>a.n))}`,`The ${YR[p.yr].toLowerCase()} ${PWORD[p.pos]} from ${p.st} ${W.heis[0]===p?'also leads the Heisman race. ':'takes home the hardware. '}${(o=>o?.saat>50?`He has thrown for ${o.saya.toLocaleString()} yards and ${pl(o.satd,'touchdown')} against ${pl(o.sain,'interception')}.`:o?.suat>50?`He has run for ${o.suya.toLocaleString()} yards and ${pl(o.sutd,'touchdown')}.`:o?.scca>20?`He has ${o.scca} catches for ${o.scya.toLocaleString()} yards and ${pl(o.sctd,'touchdown')}.`:'')(p.car[W.yi]?.o)}`,'Awards')}}

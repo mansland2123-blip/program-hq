@@ -40,7 +40,23 @@ Starters laid out in formation, a personality for every player, and a scouting r
 <td width="50%"><img src="docs/scouting.png" alt="Scouting report"></td>
 </tr></table>
 
-**Also inside:** news after every game, box scores, polls, the Heisman race, conference standings, coaches on the hot seat, and a record of your climb. It works for head coaches and coordinators, in your team's colors.
+### Coaches you can follow for years
+The coach who brought you in takes a bigger job. You find out, and you can keep up with him from then on. Follow anyone in the country and see where they end up.
+
+<table><tr>
+<td width="50%"><img src="docs/coaches.png" alt="Coaches you follow"></td>
+<td width="50%"><img src="docs/news.png" alt="National news"></td>
+</tr></table>
+
+### A program with a past
+Award winners, All-Americans and record holders become Dynasty legends. History keeps every season, champion and school record, and tells you who's about to break one. Bookmark anything you want to come back to.
+
+<table><tr>
+<td width="50%"><img src="docs/legends.png" alt="Dynasty legends"></td>
+<td width="50%"><img src="docs/history.png" alt="School record book"></td>
+</tr></table>
+
+**Also inside:** every score in order, box scores, polls, the Heisman race, conference standings, coaches on the hot seat, and a record of your climb. It works for head coaches and coordinators, in your team's colors.
 
 ## Get started
 

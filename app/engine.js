@@ -35,7 +35,7 @@ function build(buf){
   w.teams={};for(const t of R('TEAM'))w.teams[t.TGID]=t;
   w.t=w.teams[coach.TGID];w.role=['HC','OC','DC'][coach.COPS]||'HC';if(!w.t)throw Error('Your coach is between jobs in this save. Advance in the game and save again.');
   // hired away after the season: this year's games at the new school were not yours
-  w.from=w.teams[coach.PTID]||null;w.fresh=se.SEWN>=se.SEOW&&coach.CTYR===0&&!!w.from&&w.from!==w.t;
+  w.from=w.teams[coach.PTID]||null;w.fresh=se.SEWN>=se.SEOW&&coach.CTYR===0&&!!w.from&&w.from!==w.t;w.first=coach.CTYR===0&&!!w.from&&w.from!==w.t;
   const T=w.t.TGID;
   w.conf=(R('CONF').find(c=>c.CGID===w.t.CGID)||{}).CNAM||'';
   w.P={};for(const p of R('PLAY')){w.P[p.PGID]={id:p.PGID,team:p.TGID,first:p.PFNA,last:p.PLNA,name:p.PFNA+' '+p.PLNA,no:p.PJEN,ovr:p.POVR,pos:POS[p.PPOS]||'ATH',yr:p.PYEA,rs:p.PRSD===2,h:p.PHGT,w:p.PWGT+160,st:state(p.RCHD),spd:p.PSPD,awr:p.PAWR,str:p.PSTR,agi:p.PAGI,acc:p.PACC,car:{}}}
@@ -157,11 +157,12 @@ function arc(p){const a=[];
 const REP=[['Dana Whitlock','the student paper'],['Marcus Oyelaran','the metro daily'],['Rick Delvecchio','drive-time radio'],['Priya Nair','a national site'],['Tom Hargrove','the wire'],['Kelsey Bright','local TV']];
 const A=(t,fx,head,x)=>({t,fx,head,...x});
 function ctx(){ // which press conference is available
+  if(dayOne()&&!S.log.some(l=>l.k===introKey()))return{k:introKey(),type:'intro',g:{key:'intro',wk:W.last?.wk||0,opp:W.t},title:`Introductory press conference: ${W.t.TDNA}`};
   if(W.fresh)return null;const g=W.last;const done=k=>S.log.some(l=>l.k===k);
   if(g&&!done('post:'+g.key))return{k:'post:'+g.key,type:'post',g,title:`Postgame: ${W.t.TDNA} ${g.us}, ${g.opp.TDNA} ${g.them}`};
   const n=W.next;if(n&&(n.bowl||n.opp.TCRK<=25||n.wk===(W.games[0]||{}).wk)&&!done('pre:'+n.key))return{k:'pre:'+n.key,type:'pre',g:n,title:n.bowl?`Media day: ${n.bowl}`:`Weekly presser: ${n.opp.TDNA}`};
   return null}
-function questions(c){
+function questions(c){if(c.type==='intro')return introQs();
   const Q=[],g=c.g,o=g.opp,us=W.t.TDNA,add=(s,q,a)=>Q.push({s:s+(hash(c.k+q)%10)/10,q,a});
   const lastProm=S.prom.filter(p=>p.res&&p.resKey===g.key);
   if(c.type==='post'){
@@ -197,6 +198,10 @@ function questions(c){
     const out=W.inj.find(i=>i.p.ovr>=78);if(out)add(10.2,`What’s the latest on ${out.p.name}?`,[A('He’ll be with us either way. He’s part of this.',{locker:6},`${out.p.last} will travel, coach says`),A('Day to day. That’s all you’re getting.',{media:-3},`Coach guarded on ${out.p.last}`),A('We have a next man. That’s why you recruit.',{admin:3,locker:-3},'“Next man up”')]);
     const sen=W.roster.filter(p=>p.yr===3).length;if(g.bowl)add(9.6,`Your ${sen} seniors play their last game. What do you tell them?`,[A('Thank you. And then we go to work.',{locker:6,fans:2},'Coach’s message to seniors: thank you'),A('That nobody remembers second place.',{fans:3,locker:-2,media:1},'“Nobody remembers second place”'),A('That’s for the locker room.',{locker:5,media:-3},'Coach keeps senior message private')]);
   }
+  if(W.first){const hc=W.role==='HC';
+    if(c.type==='pre'&&!W.played.length)add(13,`Your first game at ${us}. What do you want people to see?`,[A('A team that plays hard for each other. Everything else comes later.',{locker:6,media:2},'“Hard for each other” is the goal'),A('A win. Let’s not make it complicated.',{fans:6,media:2},'“A win. Let’s not complicate it”'),A('Fewer mistakes than nerves.',{media:5,admin:1},'New coach admits to a few nerves')]);
+    if(c.type==='post'&&g.win&&W.W===1)add(14,hc?`Your first win at ${us}. Who gets the game ball?`:`Your first win on this staff. How does it feel?`,[A('The seniors. They waited longer than I did.',{locker:9,fans:3},'First game ball goes to the seniors'),A('The fans. That place was loud.',{fans:8},'Coach dedicates first win to fans'),A('I’m keeping it. Kidding. Mostly.',{media:6,fans:3},'New coach enjoys his first win')]);
+    if(c.type==='post'&&!g.win&&W.W===0)add(13,`Still looking for the first win at ${us}. How do you keep them believing?`,[A('I show them what’s getting better. There’s plenty.',{locker:6,media:2},'Coach sees progress behind the losses'),A('By being the same person every day.',{locker:4,admin:3},'“Same person every day”'),A('It’s year one. We knew this would take work.',{fans:-2,admin:2,media:2},'Coach asks for patience')])}
   if(W.role!=='HC'){if(W.W>=8||W.job.JSCP>=90)add(c.type==='pre'?11.2:9.1,W.role==='OC'?`Your offense is scoring ${W.ppg.toFixed(1)} a game, No. ${W.ppgR} in the country. Are you ready to run your own program?`:`Your defense is allowing ${W.papg.toFixed(1)} a game, No. ${W.papgR} in the country. Are you ready to run your own program?`,
     [A('I’m ready. When the right one calls, I’ll answer.',{media:6,fans:-4,admin:-4},'“I’m ready” to be a head coach'),A(`I have a job. I’m going to finish it here.`,{admin:7,fans:6,locker:5},`Coordinator commits to finishing at ${us}`,{prom:{type:'stay',tg:T(),tn:us}}),A('Ask my players if they’re ready. That’s who matters.',{locker:5,media:1},'Coordinator turns job talk to players')])}
   else if(W.W>=9&&W.L<=2)add(c.type==='pre'?10.8:7.5,`Bigger programs are going to call you. Are you staying at ${us}?`,[A('I’m not going anywhere. You can write that.',{admin:8,fans:8,locker:5},`Coach commits to ${us}`,{prom:{type:'stay',tg:T(),tn:us}}),A('I’m focused on this team. That’s my answer.',{media:-2,admin:-2},'Coach sidesteps job talk'),A('I’d be lying if I said I never listen.',{media:5,fans:-8,admin:-6,locker:-4},'Coach leaves door open')]);
@@ -217,15 +222,16 @@ function reconcile(){
 /* ---------- newsroom ---------- */
 function feed(){
   const F=[],us=W.t.TDNA,add=(o,h,b,m,real)=>F.push({o,h,b,m,real});const g=W.last,n=W.next;
+  if(dayOne())dayNews(add);
   if(n&&n.bowl){const o=n.opp,b=W.bestOf(o.TGID)[0];add(1000,/National Championship/.test(n.bowl)?`One win from everything`:`${us} draws ${o.TDNA} in the ${n.bowl}`,
     `${rk(W.t)}${us} (${W.W}-${W.L}) meets ${rk(o)}${o.TDNA} (${rec(o)}) in the ${n.bowl}. ${W.L===0?`The ${W.t.TMNA} have not lost all year, and only the ${o.TMNA} are left to change that.`:`It has taken ${W.played.length} games to get here.`}${b?` The problem to solve is ${PWORD[b.pos]} ${b.name}, rated ${b.ovr}.`:''}`,n.bowl)}
   else if(n){add(900,`Next up: ${rk(n.opp)}${n.opp.TDNA}`,`${us} plays ${n.home?'host to':'at'} ${n.opp.TDNA} (${rec(n.opp)}) in week ${n.wk}.`,`Week ${n.wk} preview`)}
-  for(const l of S.log.slice(-6)){const top=l.a.slice().sort((a,b)=>b.big-a.big)[0];if(top)add(l.type==='pre'?(n&&n.opp.TDNA===l.opp?950:l.wk*10-2):l.wk*10+8,top.head,`${l.coach} met the media${l.type==='pre'?` ahead of ${l.opp}`:` after ${l.opp}`}. Asked: “${top.q}” The answer: “${top.t}”`,'Press conference')}
-  for(const p of S.prom)if(p.res&&!(p.old&&p.type!=='stay')){
+  for(const l of S.log.filter(logHere).slice(-6)){const top=l.a.slice().sort((a,b)=>b.big-a.big)[0];if(top&&l.type==='intro')add(dayOne()?1100:4,top.head,`${l.coach} met the media for the first time at ${us}. Asked: “${top.q}” The answer: “${top.t}”`,'New era');else if(top)add(l.type==='pre'?(n&&n.opp.TDNA===l.opp?950:l.wk*10-2):l.wk*10+8,top.head,`${l.coach} met the media${l.type==='pre'?` ahead of ${l.opp}`:` after ${l.opp}`}. Asked: “${top.q}” The answer: “${top.t}”`,'Press conference')}
+  for(const p of S.prom)if(p.res&&!(p.old&&p.type!=='stay')&&(p.type==='stay'?p.at===W.year:!p.resKey||p.resKey.startsWith(W.year+'-'))){
     if(p.type==='guarantee')add(p.wk*10+9,p.res==='kept'?'Called it':'The guarantee that wasn’t',p.res==='kept'?`${coachLast()} said ${us} would beat ${p.opp}. ${us} beat ${p.opp}. The replay has been on a loop around campus since.`:`${coachLast()} guaranteed a win over ${p.opp}. The scoreboard disagreed, and fans have not let it go.`,'Consequences');
     if(p.type==='callout')add(p.wk*10+7,p.res==='kept'?`${p.pn} answers the challenge`:`${p.pn} still searching`,p.res==='kept'?`Called out by his coach, ${p.pn} responded with ${p.line}.`:`Challenged publicly by ${coachLast()}, ${p.pn} had a quiet game. The locker room noticed both things.`,'Consequences');
     if(p.type==='stay')add(990,`“I’m not going anywhere”`,`That is what ${coachLast()} told ${p.tn}. He now coaches ${us}.`.replace('He now coaches','The job title now says'),'Consequences')}
-  W.played.forEach((g,i)=>{const f=facts(g),st=f.o[0],d=f.d[0],o=g.opp;const prev=W.played[i-1];
+  if(!W.fresh)W.played.forEach((g,i)=>{const f=facts(g),st=f.o[0],d=f.d[0],o=g.opp;const prev=W.played[i-1];
     const wins=W.played.slice(0,i+1).filter(x=>x.win).length,ls=i+1-wins,k=g.key;
     let h;if(g.bowl&&/National Championship/.test(g.bowl))h=g.win?`${us} is the national champion`:`One game short: ${o.TDNA} takes the title`;else if(!g.win)h=pick([`${o.TDNA} stops ${us}`,`${us} falls to ${o.TDNA}`,`Long ride home for the ${W.t.TMNA}`],k);
     else if(f.comeback)h=pick([`${us} digs out against ${o.TDNA}`,`Second-half surge sinks ${o.TDNA}`],k);
@@ -244,7 +250,7 @@ function feed(){
     add(g.wk*10+5,h,b,`Week ${g.wk}`,1)});
   if(W.awards.length){const by={};for(const a of W.awards)(by[a.p.id]??=[]).push(a);for(const id in by){const p=W.P[id];add(800,`${p.name} wins the ${listy(by[id].map(a=>a.n))}`,`The ${YR[p.yr].toLowerCase()} ${PWORD[p.pos]} from ${p.st} ${W.heis[0]===p?'also leads the Heisman race. ':'takes home the hardware. '}${(o=>o?.saat>50?`He has thrown for ${o.saya.toLocaleString()} yards and ${pl(o.satd,'touchdown')} against ${pl(o.sain,'interception')}.`:o?.suat>50?`He has run for ${o.suya.toLocaleString()} yards and ${pl(o.sutd,'touchdown')}.`:o?.scca>20?`He has ${o.scca} catches for ${o.scya.toLocaleString()} yards and ${pl(o.sctd,'touchdown')}.`:'')(p.car[W.yi]?.o)}`,'Awards')}}
   const aa=W.roster.filter(p=>(W.aa[p.id]||[]).some(x=>/^All-America /.test(x)));if(aa.length)add(790,`${pl(aa.length,'All-American')} on one roster`,`${listy(aa.map(p=>p.name+' ('+p.pos+')'))} made this year’s All-America teams.`,'Honors',1);
-  if(W.role!=='HC'&&W.played.length>3){const oc=W.role==='OC';add(780,oc?`The offense is averaging ${W.ppg.toFixed(1)} points. People are noticing who calls it.`:`Nobody is scoring on this defense. People are noticing who calls it.`,`${us} ranks No. ${oc?W.ppgR:W.papgR} nationally in scoring ${oc?'offense':'defense'}. The ${oc?'offensive':'defensive'} coordinator is ${coachName()}, and the schools with nervous head coaches start with ${listy(W.seats.slice(0,3).map(s=>s.t.TDNA))}.`,'Coaching carousel')}
-  if(W.commits.length){const c=W.commits[0];add(700,`${pl(W.commits.length,'commitment')} in the next class`,`The headliner is ${c.name}, a ${c.stars}-star ${c.pos} from ${c.st} ranked No. ${c.rk} nationally. ${W.commits.filter(x=>x.stars>=4).length} of the group carry four stars or better.`,'Recruiting',1)}
+  if(W.role!=='HC'&&W.played.length>3&&!W.fresh){const oc=W.role==='OC';add(780,oc?`The offense is averaging ${W.ppg.toFixed(1)} points. People are noticing who calls it.`:`Nobody is scoring on this defense. People are noticing who calls it.`,`${us} ranks No. ${oc?W.ppgR:W.papgR} nationally in scoring ${oc?'offense':'defense'}. The ${oc?'offensive':'defensive'} coordinator is ${coachName()}, and the schools with nervous head coaches start with ${listy(W.seats.slice(0,3).map(s=>s.t.TDNA))}.`,'Coaching carousel')}
+  if(W.commits.length&&!dayOne()){const c=W.commits[0];add(700,`${pl(W.commits.length,'commitment')} in the next class`,`The headliner is ${c.name}, a ${c.stars}-star ${c.pos} from ${c.st} ranked No. ${c.rk} nationally. ${W.commits.filter(x=>x.stars>=4).length} of the group carry four stars or better.`,'Recruiting',1)}
   if(g)for(const x of F)if(x.o<700&&x.o>=g.wk*10&&x.o<g.wk*10+10)x.o+=g.bowl?900:700;
   return F.sort((a,b)=>b.o-a.o)}

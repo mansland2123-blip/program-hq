@@ -53,6 +53,16 @@ The coach who brought you in takes a bigger job. You find out, and you can keep 
 <td width="50%"><img src="docs/news.png" alt="National news"></td>
 </tr></table>
 
+### A first day on campus
+Take a new job and everybody knows it. Meet the press, sit down with your staff, call the players and recruits you inherited. Last season stays with the last staff.
+
+![First day on campus](docs/firstday.png)
+
+### A timeline full of opinions
+The superfan, the worried season ticket holder, the stats account, the retired coach and next week's rival all react to your season. Reply if you dare. Every account is made up; the games they argue about are yours.
+
+![Social feed](docs/social.png)
+
 ### A program with a past
 Award winners, All-Americans and record holders become Dynasty legends. History keeps every season, champion and school record, and tells you who's about to break one. Bookmark anything you want to come back to.
 

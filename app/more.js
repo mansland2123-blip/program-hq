@@ -84,7 +84,7 @@ function mark(id,o){const i=S.bm.findIndex(b=>b.id===id);if(i>=0)S.bm.splice(i,1
 const BMK={};const star=(id,o)=>{BMK[id]=o;const on=marked(id);return`<button class="star" data-bm="${esc(id)}" aria-pressed="${on}" title="${on?'Remove bookmark':'Bookmark'}" aria-label="${on?'Remove bookmark':'Bookmark'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5-6 4.5z"/></svg></button>`};
 const sstar=s=>star('s:'+slug(s.h+W.year),{k:'story',h:s.h,b:s.b,m:s.m});
 /* ---------- screens ---------- */
-let nw='top',ny=null,hs='seasons',wf='mine',bf='all',cq='';
+let mt='chats',nw='top',ny=null,hs='seasons',wf='mine',bf='all',cq='';
 const clink=c=>`<button class="lk" data-c="${c.id}">${esc(c.name)}</button>`;
 Object.assign(V,{
 news(){const yrs=Object.keys(S.narch).map(Number).filter(y=>y!==W.year).sort((a,b)=>b-a),co=S.cols['season:'+W.year+':'+W.played.length];let list,body;
@@ -95,7 +95,7 @@ news(){const yrs=Object.keys(S.narch).map(Number).filter(y=>y!==W.year).sort((a,
 coaches(){if(view?.k==='c'){const c=W.coaches[view.id],f=S.fol[view.id];if(!c)return hd(esc(f?.name||'Coach'))+'<div class="card"><p>He is no longer in the save.</p></div>';
     const id='c:'+c.id+':'+c.last,H=f?Object.entries(f.h).sort((a,b)=>b[0]-a[0]):[],mv=S.moves.filter(m=>m.id===c.id&&m.n===c.name).slice().reverse();
     return`<p><button class="lk" data-act="back">Back to coaches</button></p><div class="hd"><h1 style="font-size:54px">${esc(c.name)}</h1><div class="mut">${c.t?`${CR[c.role]}, ${esc(c.t.TDNA)}`:'Without a job'}</div>${star(id,{k:'coach',ref:c.id,h:c.name,b:c.t?`${CR[c.role]}, ${c.t.TDNA}`:''})}</div>
-    <div class="row"><button class="btn ${f?'':'go'}" data-fol="${c.id}">${f?'Stop following':'Follow him'}</button>${S.mentor===c.id?'':`<button class="btn" data-mentor="${c.id}">He brought me in</button>`}</div>
+    <div class="row"><button class="btn ${f?'':'go'}" data-fol="${c.id}">${f?'Stop following':'Follow him'}</button>${S.wk[c.id]?`<button class="btn go" data-textc="${c.id}">Text ${esc(c.last)}</button>`:`<button class="btn" data-worked="${c.id}">I’ve worked with him</button>`}${S.mentor===c.id?'':`<button class="btn" data-mentor="${c.id}">He brought me in</button>`}</div>
     <div class="grid"><section>${S.mentor===c.id?`<div class="card"><h3>The coach who brought you in</h3><p style="margin:0">${c.t===W.t?`You still work together at ${esc(W.t.TDNA)}. If he leaves, you will hear about it here first.`:c.t?`He is at ${esc(c.t.TDNA)} now, ${c.sw}-${c.sl} this season.`:'He is out of a job right now.'}</p></div>`:''}
     <div class="card"><h3>Since you started following</h3>${H.length?`<table>${H.map(([y,h])=>`<tr><td>${y}</td><td>${esc(h[0]||'No job')}</td><td class="mut">${CR[h[1]]}</td><td class="n">${h[2]}-${h[3]}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin:0">Follow him and every season gets written down here.</p>'}</div>
     ${mv.length?`<div class="card"><h3>Moves</h3>${mv.map(m=>`<p style="margin:0 0 6px"><b>${m.y}</b> ${esc(moveText(m))}</p>`).join('')}</div>`:''}</section>

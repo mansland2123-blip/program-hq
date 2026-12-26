@@ -14,10 +14,10 @@ function thread(id,kind,name,sub){return S.th[id]??={id,kind,name,sub,rap:kind==
 const say=(t,txt,me)=>{t.msgs.push({me:me?1:0,t:txt});if(t.msgs.length>80)t.msgs.splice(0,t.msgs.length-80);t.at=++S.seq;if(!me)t.un++};
 const recThread=r=>{const t=thread(rid(r),'recruit',r.name,`${r.stars}-star ${r.pos}, ${r.st}`);if(isMine(r)&&t.rap<70)t.rap=70;return t};
 const plThread=p=>thread(pid(p),'player',p.name,`${p.pos}, ${YR[p.yr]}`);
-const ref=t=>t.kind==='recruit'?(t.id.split(':')[1]===String(W.year)?W.rec[t.id.split(':')[2]]:null):t.kind==='player'?(p=>p&&p.team===T()&&p.last===t.id.split(':')[2]?p:null)(W.P[t.id.split(':')[1]]):null;
+const ref=t=>t.kind==='coach'?(c=>c&&c.last===t.id.split(':').slice(2).join(':')?c:null)(W.coaches[t.id.split(':')[1]]):t.kind==='recruit'?(t.id.split(':')[1]===String(W.year)?W.rec[t.id.split(':')[2]]:null):t.kind==='player'?(p=>p&&p.team===T()&&p.last===t.id.split(':')[2]?p:null)(W.P[t.id.split(':')[1]]):null;
 const talkPos=r=>GN[grp(r.pos)]||'player';
 /* scripted options: what you say, and how it lands */
-function options(t){const r=ref(t);
+function options(t){const r=ref(t);if(t.kind==='coach')return r?coOptions(r):[];
   if(t.kind==='recruit'){if(!r||gone(r))return[];const n=needs().find(x=>x.g===grp(r.pos)),us=W.t.TDNA,rec=`${W.W}-${W.L}`,lead=r.sch.find(s=>s.t.TGID!==T());
     if(isMine(r))return[['hold','Check on him',`Just checking on you, ${r.first}. Still feeling good about ${us}?`],['work','Send a summer plan',`Our strength staff is putting your first summer plan together. Be ready to work.`],['help','Ask him to recruit',`We’re not done with this class. Who else should I be calling?`]];
     return[['check','Check in',`Hey ${r.first}, how did your week go?`],
@@ -32,7 +32,7 @@ function options(t){const r=ref(t);
   if(t.id==='s:agent')return[['jobs','Ask what’s out there','What are you hearing?'],['ready','Say you’re interested','If the right school calls, I’ll listen.'],['stay','Say you’re staying',`Not now. I’m finishing this here.`]];
   return[]}
 const CH={brief:['Good.','Yeah.','Ok coach.'],hype:['Haha let’s gooo.','Coach!!','You already know.'],polite:['Thank you for asking, Coach.','I appreciate that, sir.','Yes sir.'],skeptic:['Everybody says that.','I hear that a lot.','Ok. Show me.']};
-function reply(t,k){const r=ref(t),n=t.used[k]=(t.used[k]||0)+1,seed=t.id+k+n;
+function reply(t,k){if(t.kind==='coach')return coReply(t,ref(t),k);const r=ref(t),n=t.used[k]=(t.used[k]||0)+1,seed=t.id+k+n;
   if(t.kind==='recruit'){const v=voice(r)[0],w=wants(r),o=pick(CH[v],seed);
     if(k==='hold')return[2,`${o} ${pick(['Still locked in. Nobody’s changing my mind.','My mom already bought the shirt. I’m not going anywhere.','People keep calling. I keep telling them no.'],seed)}`];
     if(k==='work')return[2,`${o} ${pick(['Send it. I’ll start early.','Been waiting for that.','I’ll be ready day one.'],seed)}`];
@@ -48,8 +48,8 @@ function reply(t,k){const r=ref(t),n=t.used[k]=(t.used[k]||0)+1,seed=t.id+k+n;
     return{praise:[low?2:5,low?'Appreciate it. I still see things to fix.':pick(['That means a lot, Coach.','Thank you Coach. Told my mom already.','Let’s keep it going.'],seed)],push:[low?6:-2,low?'Good. That’s what I want to hear.':pick(['Yes sir. I hear you.','I thought I was playing well. But ok.'],seed)],hurt:[5,'Better every day. The trainers are tired of me asking.'],life:[6,pick(['Honestly? Tired, but good. Thanks for asking.','Missing home a little. This helps.','I’m good Coach. Classes are kicking my butt.'],seed)],next:[6,'I’ve been waiting for you to ask me that.'],lead:[4,'I got them, Coach. Already told them to be early tomorrow.']}[k]||[0,'Yes sir.']}
   const s=W.seats.slice(0,3);
   return{jobs:[0,W.role==='HC'?`Quiet for now. Keep winning and the phone rings.`:`${listy(s.map(x=>x.t.TDNA))} are the ones to watch. Losing seasons, nervous athletic directors. Nothing is open until it’s open.`],ready:[2,`Good. I’ll let people know you’d take a call. Keep it quiet on your end.`],stay:[1,`Respect. I’ll tell them you’re happy where you are. That usually makes them want you more.`]}[k]||[0,'Call me later.']}
-function guess(t,txt){const s=txt.toLowerCase(),m=[['close',/commit|ready to|sign with|join us/],['time',/play(ing)? time|start|snaps|depth|early/],['home',/home|family|mom|dad|close to/],['pro',/pro\b|nfl|league|draft|develop|next level/],['win',/win|champion|title|rank|undefeated/],['scheme',/scheme|offense|defense|system|fit|targets|carries/],['rival',/other school|who else|leader|visit(ed|ing)/],['praise',/great|proud|good job|well done|love/],['push',/more|better|harder|need you/],['hurt',/injur|hurt|feel/],['life',/how are|doing|class|school/],['jobs',/job|open|hear/]];
-  const have=options(t).map(o=>o[0]);for(const[k,re]of m)if(re.test(s)&&have.includes(k))return k;return have.includes('check')?'check':have[0]}
+function guess(t,txt){const s=txt.toLowerCase(),m=[['close',/commit|ready to|sign with|join us/],['time',/play(ing)? time|start|snaps|depth|early/],['home',/home|family|mom|dad|close to/],['pro',/pro\b|nfl|league|draft|develop|next level/],['win',/win|champion|title|rank|undefeated/],['scheme',/scheme|offense|defense|system|fit|targets|carries/],['rival',/other school|who else|leader|visit(ed|ing)/],['praise',/great|proud|good job|well done|love/],['push',/more|better|harder|need you/],['hurt',/injur|hurt|feel/],['life',/how are|doing|class|school/],['jobs',/job|open|hear/],['plan',/plan|game|film|scheme/],['how',/how am i|doing/],['class',/recruit|class/],['stayq',/stay|leav|future|next year/],['jobme',/head coach|my own/],['grats',/congrat|record|win/],['advice',/advice|would you do/],['word',/vouch|word|reference/],['old',/miss|remember|old/],['scout',/play them|know about|scout/]];
+  const have=options(t).map(o=>o[0]);for(const[k,re]of m)if(re.test(s)&&have.includes(k))return k;return have.includes('check')?'check':t.kind==='coach'?pick(have,txt):have[0]}
 /* things that make your phone buzz, driven by the save */
 function inbox(old){const g=W.last;
   for(const r of W.board){const k=rid(r),was=S.rec[k],now={to:r.to?r.to.TGID:null,us:r.us};
@@ -98,6 +98,7 @@ async function aiReact(q,said){const d=await ask(`A reporter asked the coach: "$
 async function aiChat(t){const r=ref(t);let who;
   if(t.kind==='recruit'){const v=voice(r),w=wants(r),n=needs().find(x=>x.g===grp(r.pos));who=`You are ${r.name}, a high school ${talkPos(r)} from ${r.st}: ${r.stars} stars, No. ${r.rk} nationally. Texting style: ${v[1]} You care most about ${WANT[w[0]]}, then ${WANT[w[1]]}. Hint at it, don't announce it. Status: ${stageName(r)}. Schools in order: ${r.sch.slice(0,5).map(s=>s.t.TDNA).join(', ')}. ${n?`${W.t.TDNA} loses ${n.leaving} at your position after this season and has ${n.in} committed.`:''} Trust in this coach is ${t.rap}/100. You decide your college in the game itself, so never commit or decommit here; you can say who leads.`}
   else if(t.kind==='player'){const p=pers(r);who=`You are ${r.name}, ${YR[r.yr].toLowerCase()} ${PWORD[r.pos]||r.pos} at ${W.t.TDNA}, ${r.ovr} overall, from ${r.st}. Personality: ${p[0]}. ${p[1]} What is true about you: ${arc(r).join(' ')} Trust in this coach is ${t.rap}/100.`}
+  else if(t.kind==='coach')who=coWho(r);
   else who=`You are the coach's agent: dry, connected, honest. Schools with the least secure head coaches: ${W.seats.slice(0,5).map(s=>`${s.t.TDNA} (${rec(s.t)})`).join(', ')}. No job is open or offered, so never say one is.`;
   const m=[];for(const x of t.msgs.slice(-24)){const role=x.me?'user':'assistant';if(m.length&&m.at(-1).role===role)m.at(-1).content+='\n'+x.t;else m.push({role,content:x.t})}if(m[0].role!=='user')m.unshift({role:'user',content:'(Start of the text thread.)'});
   return ask(who+' You are texting with the coach. Reply as this person in one to three short sentences. Also give trust_change, an integer from -8 to 10: reward answers that are specific, honest or about what this person cares about; punish pressure, empty hype or repetition.',m,obj({reply:str,trust_change:int}))}

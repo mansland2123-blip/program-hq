@@ -41,7 +41,7 @@ Starters laid out in formation, a personality for every player, and a scouting r
 </tr></table>
 
 ### Coaches you can follow for years
-The coach who brought you in takes a bigger job. You find out, and you can keep up with him from then on. Follow anyone in the country and see where they end up.
+The coach who brought you in takes a bigger job. You find out, and you can keep up with him from then on. Follow anyone in the country and see where they end up. Text the coaches on your staff, and keep everyone you've worked with in your phone.
 
 <table><tr>
 <td width="50%"><img src="docs/coaches.png" alt="Coaches you follow"></td>
@@ -82,7 +82,7 @@ Works with **Claude, OpenAI, Gemini, OpenRouter**, or a local server such as **O
 No. It only reads save files and never writes to them. That also means texting a recruit won't change his interest in the game.
 
 **What's real and what's made up?**
-Scores, stats, ratings, rankings and recruiting interest come from your save. Personalities, trust and what each recruit cares about are Program HQ's own.
+Scores, stats, ratings, rankings and recruiting interest come from your save. Personalities, trust, what each recruit cares about and everything anyone says to you are made up. Coaches are characters in your game, not the real people.
 
 **What leaves my PC?**
 Your save file never does. If you connect an AI, your messages, coach name and facts about your dynasty go to the one you picked. Keys are encrypted on your PC. The app also checks this page for updates.

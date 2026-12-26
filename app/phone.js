@@ -46,7 +46,7 @@ function coReply(t,c,k){const n=t.used[k]=(t.used[k]||0)+1,s=t.id+k+n,r=rel(c),g
   case'old':return[n>1?2:5,pick(['We had something good. Those were long nights.','Best part of the job is the people. I miss that room.'],s)]}
   return[0,'Call me tonight.']}
 /* what makes a coach text you first */
-function coInbox(prev){const g=W.last,fresh=g&&S.lastK!==g.key;
+function coInbox(prev){const g=W.last,fresh=g&&!W.fresh&&S.lastK!==g.key;if(g&&W.fresh)S.lastK=g.key;
   for(const m of S.moves.filter(m=>!m.told)){m.told=1;const c=W.coaches[m.id];if(!c||!S.wk[c.id]||c.name!==m.n)continue;const t=coThread(c),left=m.f&&m.f!==m.t&&S.wk[c.id].at===m.f;
     say(t,!m.t?`You probably heard. I’m done at ${m.f}. ${W.role==='HC'&&left?'It was good working for you.':'I’ll be all right.'}`:left&&c.t!==W.t?`I wanted you to hear it from me first. I’m taking the ${m.tr==='HC'?'head coaching':CR[m.tr].toLowerCase()} job at ${m.t}. Keep my number.`:c.t===W.t?`Looks like we’re working together. Let’s talk soon.`:`New job. I’m at ${m.t} now. Come see us.`)}
   if(!fresh)return;S.lastK=g.key;const boss=W.staff.find(isBoss);

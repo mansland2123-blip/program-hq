@@ -42,6 +42,7 @@ const record=(s,id,from,sit,row)=>{const v={TRAC:1,PGID:id,PTID:from,TRYR:sit?0:
 const tranRow=(s,id)=>{for(const i of s.each('TRAN'))if(s.get('TRAN',i,'PGID')===id)return i;return null};
 // the week players leave: the first offseason week, when rosters have open spots
 const portalWeek=s=>s.get('SEAI',0,'SEWN')===s.get('SEAI',0,'SEOW');
+const roomy=s=>{const P=Object.values(s.players());return P.length<new Set(P.map(p=>p.team)).size*66};
 function swap(s,a,b){const P=s.players(),A=P[a],B=P[b];if(!A||!B)throw Error('A player in that trade is no longer in the save.');if(A.team===B.team)throw Error('Those players are already teammates.');if(A.pos!==B.pos)throw Error('Both players in a trade must play the same position.');
   const ra=tranRow(s,a),rb=tranRow(s,b);for(const t of PERSON)refs(s,t,[a,b],(i,id)=>{const to=id===a?b:a,v={PGID:to};if(s.T[t].F.TGID)v.TGID=Math.floor(to/70);s.put(t,i,v)});
   const num=(t,want,mine,gone)=>Object.values(P).some(p=>p.team===t&&p.id!==gone&&p.no===want)?mine:want;
@@ -62,7 +63,7 @@ function move(s,id,to,sit){const P=s.players(),p=P[id];if(!p)throw Error('That p
   const nos=new Set(mates.map(x=>x.no));let no=p.no;if(nos.has(no)||no<1){const R=[...RANGE(p.pos),1,99];no=0;for(let k=0;k<R.length&&!no;k+=2)for(let n=R[k];n<=R[k+1];n++)if(!nos.has(n)){no=n;break}}
   s.put('PLAY',p.i,{PGID:nid,TGID:to,POID:id,PJEN:no});record(s,nid,p.team,sit,tr);return[[id,nid]]}
 /* moves: [{id,last,to,sit}] or [{id,last,swap}] ; returns the new bytes and where each player's ID went */
-function plan(buf,moves,anyWeek){const s=new Save(buf),was=s.bad();if(!anyWeek&&!portalWeek(s))throw Error('The transfer portal is only open during portal week, right after the season.');if([...was].some(x=>/^checksum/.test(x)))throw Error('This save does not pass the game’s own error check, so it was left alone.');
+function plan(buf,moves,anyWeek){const s=new Save(buf),was=s.bad();if(!anyWeek&&portalWeek(s)&&!roomy(s))throw Error('Players have not left yet. Advance in the game until they do, then save and try again.');if(!anyWeek&&!portalWeek(s))throw Error('The transfer portal is only open during portal week, right after the season.');if([...was].some(x=>/^checksum/.test(x)))throw Error('This save does not pass the game’s own error check, so it was left alone.');
   if(!Array.isArray(moves)||!moves.length||moves.length>30)throw Error('Pick between 1 and 30 moves.');
   const now={},org={},at=i=>now[i]??i;const P0=s.players();for(const m of moves){for(const i of[m.id,m.swap].filter(x=>x!=null))if(!P0[i])throw Error('That player is no longer in the save.');if(P0[m.id].last!==m.last)throw Error('The save changed. Pick your moves again.');
     const pro=[];for(const i of s.each('PPRO'))pro.push(s.get('PPRO',i,'PGID'));if([m.id,m.swap].some(i=>i!=null&&pro.includes(at(i))))throw Error('A player who is deciding whether to stay cannot move yet. Finish that stage in the game first.');

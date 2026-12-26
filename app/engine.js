@@ -31,16 +31,20 @@ function build(buf){
   const R=parseTDB(buf),w={};
   const se=R('SEAI')[0],coach=R('COCH').find(c=>c.CFUC===1);
   if(!coach)throw Error('No user-controlled coach was found in this save.');
-  w.off=se.SEWN===se.SEOW;w.pro=new Set(R('PPRO').map(r=>r.PGID));w.coach=coach;w.year=2013+se.SEYR;w.yi=se.SEYR;
+  w.wkn=se.SEWN;w.pro=new Set(R('PPRO').map(r=>r.PGID));w.coach=coach;w.year=2013+se.SEYR;w.yi=se.SEYR;
   w.teams={};for(const t of R('TEAM'))w.teams[t.TGID]=t;
-  w.t=w.teams[coach.TGID];w.role=['HC','OC','DC'][coach.COPS]||'HC';if(!w.t)throw Error('Your coach has no team in this save right now.');
+  w.t=w.teams[coach.TGID];w.role=['HC','OC','DC'][coach.COPS]||'HC';if(!w.t)throw Error('Your coach is between jobs in this save. Advance in the game and save again.');
+  // hired away after the season: this year's games at the new school were not yours
+  w.from=w.teams[coach.PTID]||null;w.fresh=se.SEWN>=se.SEOW&&coach.CTYR===0&&!!w.from&&w.from!==w.t;
   const T=w.t.TGID;
   w.conf=(R('CONF').find(c=>c.CGID===w.t.CGID)||{}).CNAM||'';
   w.P={};for(const p of R('PLAY')){w.P[p.PGID]={id:p.PGID,team:p.TGID,first:p.PFNA,last:p.PLNA,name:p.PFNA+' '+p.PLNA,no:p.PJEN,ovr:p.POVR,pos:POS[p.PPOS]||'ATH',yr:p.PYEA,rs:p.PRSD===2,h:p.PHGT,w:p.PWGT+160,st:state(p.RCHD),spd:p.PSPD,awr:p.PAWR,str:p.PSTR,agi:p.PAGI,acc:p.PACC,car:{}}}
   w.size={};for(const p of Object.values(w.P))w.size[p.team]=(w.size[p.team]||0)+1;
+  // portal week: the first offseason week, once players have left and rosters have room
+  w.wait=se.SEWN===se.SEOW;w.off=w.wait&&Object.keys(w.P).length<Object.keys(w.size).length*66;
   w.roster=Object.values(w.P).filter(p=>p.team===T).sort((a,b)=>b.ovr-a.ovr);
   for(const[tn,k]of[['PSOF','o'],['PSDE','d'],['PSKI','k']])for(const r of R(tn)){const p=w.P[r.PGID];if(p&&(p.team===T||tn==='PSOF')){(p.car[r.SEYR]??={})[k]=r}}
-  const bowls={};for(const b of R('BOWL'))bowls[b.SEWN+'-'+b.SGNM]=b.BNME;
+  const bowls={};for(const b of R('BOWL'))bowls[b.SEWN+'-'+b.SGNM]=b.BNME;w.bowls=bowls;
   const off={},def={},qs={};
   for(const r of R('BOFF'))(off[r.SEWN+'-'+r.SGNM]??=[]).push(r);
   for(const r of R('BDEF'))(def[r.SEWN+'-'+r.SGNM]??=[]).push(r);
@@ -153,7 +157,7 @@ function arc(p){const a=[];
 const REP=[['Dana Whitlock','the student paper'],['Marcus Oyelaran','the metro daily'],['Rick Delvecchio','drive-time radio'],['Priya Nair','a national site'],['Tom Hargrove','the wire'],['Kelsey Bright','local TV']];
 const A=(t,fx,head,x)=>({t,fx,head,...x});
 function ctx(){ // which press conference is available
-  const g=W.last;const done=k=>S.log.some(l=>l.k===k);
+  if(W.fresh)return null;const g=W.last;const done=k=>S.log.some(l=>l.k===k);
   if(g&&!done('post:'+g.key))return{k:'post:'+g.key,type:'post',g,title:`Postgame: ${W.t.TDNA} ${g.us}, ${g.opp.TDNA} ${g.them}`};
   const n=W.next;if(n&&(n.bowl||n.opp.TCRK<=25||n.wk===(W.games[0]||{}).wk)&&!done('pre:'+n.key))return{k:'pre:'+n.key,type:'pre',g:n,title:n.bowl?`Media day: ${n.bowl}`:`Weekly presser: ${n.opp.TDNA}`};
   return null}
@@ -204,7 +208,7 @@ function reconcile(){
   const g=W.last;if(W.rank&&g)S.ranks[g.key]??=W.rank;
   for(const p of S.prom){if(p.res)continue;
     if(p.type==='stay'){if(p.tg!==T()){p.res='broken';bump({media:-8,fans:-5});p.at=W.year}continue}
-    const after=W.played.find(x=>x.key===p.key)||(p.after?W.played[W.played.findIndex(x=>x.key===p.after)+1]:null);
+    const after=W.played.find(x=>x.key===p.key)||(p.after?W.played[W.played.findIndex(x=>x.key===p.after)+1||1e3]:null);
     if(!after)continue;
     p.resKey=after.key;p.wk=after.wk;
     if(p.type==='guarantee'){p.res=after.win?'kept':'broken';bump(after.win?{fans:8,media:3}:{fans:-10,media:-3,admin:-4})}
@@ -217,7 +221,7 @@ function feed(){
     `${rk(W.t)}${us} (${W.W}-${W.L}) meets ${rk(o)}${o.TDNA} (${rec(o)}) in the ${n.bowl}. ${W.L===0?`The ${W.t.TMNA} have not lost all year, and only the ${o.TMNA} are left to change that.`:`It has taken ${W.played.length} games to get here.`}${b?` The problem to solve is ${PWORD[b.pos]} ${b.name}, rated ${b.ovr}.`:''}`,n.bowl)}
   else if(n){add(900,`Next up: ${rk(n.opp)}${n.opp.TDNA}`,`${us} plays ${n.home?'host to':'at'} ${n.opp.TDNA} (${rec(n.opp)}) in week ${n.wk}.`,`Week ${n.wk} preview`)}
   for(const l of S.log.slice(-6)){const top=l.a.slice().sort((a,b)=>b.big-a.big)[0];if(top)add(l.type==='pre'?(n&&n.opp.TDNA===l.opp?950:l.wk*10-2):l.wk*10+8,top.head,`${l.coach} met the media${l.type==='pre'?` ahead of ${l.opp}`:` after ${l.opp}`}. Asked: “${top.q}” The answer: “${top.t}”`,'Press conference')}
-  for(const p of S.prom)if(p.res){
+  for(const p of S.prom)if(p.res&&!(p.old&&p.type!=='stay')){
     if(p.type==='guarantee')add(p.wk*10+9,p.res==='kept'?'Called it':'The guarantee that wasn’t',p.res==='kept'?`${coachLast()} said ${us} would beat ${p.opp}. ${us} beat ${p.opp}. The replay has been on a loop around campus since.`:`${coachLast()} guaranteed a win over ${p.opp}. The scoreboard disagreed, and fans have not let it go.`,'Consequences');
     if(p.type==='callout')add(p.wk*10+7,p.res==='kept'?`${p.pn} answers the challenge`:`${p.pn} still searching`,p.res==='kept'?`Called out by his coach, ${p.pn} responded with ${p.line}.`:`Challenged publicly by ${coachLast()}, ${p.pn} had a quiet game. The locker room noticed both things.`,'Consequences');
     if(p.type==='stay')add(990,`“I’m not going anywhere”`,`That is what ${coachLast()} told ${p.tn}. He now coaches ${us}.`.replace('He now coaches','The job title now says'),'Consequences')}

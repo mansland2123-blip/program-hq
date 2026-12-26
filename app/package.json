@@ -1,7 +1,7 @@
 {
   "name": "program-hq",
   "productName": "Program HQ",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "description": "Your dynasty command center",
   "main": "boot.js",
   "private": true,

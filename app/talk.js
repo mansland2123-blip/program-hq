@@ -58,6 +58,7 @@ function inbox(old){const g=W.last;
       else if(!r.to&&was.us>0&&r.us===0)say(recThread(r),pick(['Not going to lie, you’re my leader right now.','You moved to the top of my list this week.'],k));
       else if(!r.to&&was.us===0&&r.us>0)say(recThread(r),`Just being honest, ${r.sch[0].t.TDNA} made a big push this week.`)}
     S.rec[k]=now}
+  if(g&&W.fresh)S.lastG=g.key;
   if(g&&S.lastG!==g.key){S.lastG=g.key;const f=facts(g),st=f.o[0];
     if(st&&st.p.team===T()){const x=pers(st.p)[0],big=os(st)>15;say(plThread(st.p),g.win?(big?pick([`Can we play ${g.opp.TDNA} again next week?`,`Film’s going to be fun this week, Coach.`,`Line deserves dinner for that one. You’re buying.`],g.key):'Got the win. I can be a lot better though.'):'That one hurts. I’ll be in early tomorrow.')}
     for(const r of W.board.filter(r=>!r.to&&r.us>=0&&r.us<4).sort((a,b)=>a.rk-b.rk).slice(0,g.mar>20||g.bowl?2:1))say(recThread(r),g.win?pick([`Watched the ${g.opp.TDNA} game. ${g.us} points is crazy.`,`Saw you beat ${g.opp.TDNA}. My whole team was watching.`,`${g.us}-${g.them}. Ok, I see you.`],g.key+r.id):pick([`Tough one against ${g.opp.TDNA}. You good?`,`Saw the score. What happened?`],g.key+r.id));

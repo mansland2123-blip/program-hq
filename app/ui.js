@@ -119,13 +119,14 @@ function go(t,v){tab=t;view=v||null;menu=false;render(1)}
 /* ---------- saves ---------- */
 async function openSave(s,quiet){const raw=await HQ.read(s.path),b=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);use(b,s);if(!quiet)toast('Loaded '+s.name.replace(/^BL\w+-/,''))}
 function use(buf,s){const w=build(buf);if(S)persist();const oldW=W;W=w;const same=cur&&cur.name===s.name;try{if(!same||!S)S=openState(s.name)}catch(e){W=oldW;throw e}cur=s;
-  const prev=S.meta;reconcile();inbox();chronicle(prev);remember();coInbox(prev);S.meta={c:W.coach.CCID,t:T(),y:W.year,g:W.played.length,l:`${W.year} ${W.t.TDNA} ${W.W}-${W.L}`};
-  S.arch[W.year]={y:W.year,team:W.t.TDNA,role:W.role,w:W.W,l:W.L,rk:W.rank,aw:W.awards.map(a=>a.p.name+', '+a.n),nat:W.games.some(g=>g.done&&g.win&&/National Championship/.test(g.bowl||''))||S.arch[W.year]?.nat};
-  S.ms??={};for(const[k,d]of[['Win a conference title',W.titles.includes(W.year)],['Coach a Heisman front-runner',W.heis[0]?.team===T()],['Sign a top-10 class',W.classR>0&&W.classR<=10],['Go undefeated in the regular season',W.played.length>=11&&!W.L]])if(d)S.ms[k]=true;
+  const prev=S.meta;newJob(prev);reconcile();inbox();chronicle(prev);remember();coInbox(prev);S.meta={c:W.coach.CCID,t:T(),w:W.wkn,y:W.year,g:W.played.length,l:`${W.year} ${W.t.TDNA} ${W.W}-${W.L}`};
+  if(!W.fresh)S.arch[W.year]={y:W.year,team:W.t.TDNA,role:W.role,w:W.W,l:W.L,rk:W.rank,aw:W.awards.map(a=>a.p.name+', '+a.n),nat:W.games.some(g=>g.done&&g.win&&/National Championship/.test(g.bowl||''))||S.arch[W.year]?.nat};
+  S.ms??={};for(const[k,d]of[['Win a conference title',W.titles.includes(W.year)],['Coach a Heisman front-runner',W.heis[0]?.team===T()],['Sign a top-10 class',W.classR>0&&W.classR<=10],['Go undefeated in the regular season',W.played.length>=11&&!W.L]])if(d&&!W.fresh)S.ms[k]=true;
   persist();if(!same||(view&&view.k!=='pc'&&!['t','p','r','c'].includes(view.k)))view=null;const c=ctx(),k=c&&c.k;if(k&&told&&k!==told&&!s.starter&&!document.hasFocus()){const n=new Notification('The press is waiting',{body:c.title});n.onclick=()=>{HQ.front();go('press')}}told=k||told||'none';render(!same);if(!S.name&&!s.starter&&!S.hi)welcome()}
 async function tick(force){if(busy||AI.busy&&!force)return;busy=true;try{INFO=await HQ.info();const s=pin?INFO.saves.find(x=>x.path===pin)||(cur?.path===pin?cur:INFO.saves[0]):INFO.saves[0];
     if(s&&(force||!cur||cur.path!==s.path||cur.m!==s.m)&&(force||Date.now()-s.m>3000)&&view?.k!=='pc')await openSave(s,!force&&cur?.path===s.path);else if(force&&view?.k==='pc')toast('Finish the press conference first.');else if(force)toast('No dynasty saves found. Choose your savedata folder.')}
-  catch(e){if(force)toast('Could not read that save: '+e.message)}busy=false}
+  catch(e){const s=INFO.saves[0],k=s&&s.path+s.m;if(force||bad!==k){bad=k;toast('Could not read the newest save. '+e.message)}}busy=false}
+let bad=null;
 const HELLO=()=>`<h2 style="font-size:34px;margin-bottom:8px">Welcome to ${esc(W.t.TDNA)}, Coach</h2><p class="mut">Your save has you as the ${ROLE().toLowerCase()}. What should people call you?</p><form data-form="hello"><label for="hn">Coach’s name</label><input class="fld" id="hn" name="t" maxlength="40" required placeholder="First and last" style="margin-bottom:18px"><button class="btn go">Get to work</button></form>`;
 function welcome(){$('#modal').innerHTML=`<div class="veil" role="dialog" aria-modal="true"><div class="card">${HELLO()}</div></div>`;$('#hn').focus()}
 /* ---------- actions ---------- */

@@ -5,3 +5,4 @@ save/
 __pycache__/
 app/starter.gz
 .env
+dist-public/

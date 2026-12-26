@@ -15,7 +15,7 @@ A new exe is only needed when `app/boot.js`, Electron or `node_modules` changes:
 - `app/main.js` windows, files, settings, keys. `app/updater.js` updates. `app/ai.js` AI providers
 - `app/engine.js` reads the save (TDB database) and builds stories and questions
 - `app/talk.js` conversations and AI prompts. `app/ui.js`, `style.css` screens
-- `build.py` makes `app/starter.gz` from `save/USR-DATA`. `tool/pack.mjs win32` builds the exe (needs starter.gz)
+- `build.py` makes the optional `app/starter.gz` sample from `save/USR-DATA`. Public builds must not contain it: `PUBLIC=1 node pack.mjs win32`, then attach the zip to a GitHub release
 
 ## Rules
 - This repository is public. Never commit saves, `starter.gz`, keys or personal details.

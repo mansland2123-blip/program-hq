@@ -17,7 +17,7 @@ h('info',info);
 h('pickDir',async()=>{const r=await dialog.showOpenDialog(win,{title:'Choose the RPCS3 savedata folder',properties:['openDirectory'],defaultPath:cfg.dir||undefined});if(r.canceled)return null;cfg.dir=r.filePaths[0];store();return info()});
 h('pickFile',async()=>{const r=await dialog.showOpenDialog(win,{title:'Open a dynasty save (USR-DATA)',properties:['openFile'],defaultPath:cfg.dir||undefined});if(r.canceled)return null;const p=r.filePaths[0];opened.add(p);return{name:path.basename(path.dirname(p)),path:p,m:Math.floor(fs.statSync(p).mtimeMs)}});
 h('read',p=>{if(!opened.has(p)&&!saves().some(s=>s.path===p))throw Error('That save is not in your folder.');return fs.promises.readFile(p)});
-h('starter',()=>fs.promises.readFile(path.join(global.PHQ.base,'starter.gz')));
+h('starter',()=>fs.promises.readFile(path.join(global.PHQ.base,'starter.gz')).catch(()=>null));
 h('setKey',(id,k)=>{if(!AI.PROV[id])return{ok:false,msg:'Unknown provider.'};if(!k){delete cfg.keys[id];if(id==='custom')cfg.base='';store();return{ok:true}}
   if(!safeStorage.isEncryptionAvailable()||(process.platform==='linux'&&safeStorage.getSelectedStorageBackend()==='basic_text'&&!process.env.PHQ_ROOT))return{ok:false,msg:'This computer cannot store the key safely, so it was not saved.'};
   cfg.keys[id]=safeStorage.encryptString(String(k).trim()).toString('base64');store();return{ok:true}});

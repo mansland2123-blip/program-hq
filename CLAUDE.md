@@ -20,7 +20,7 @@ A new exe is only needed when `app/boot.js`, Electron or `node_modules` changes:
 ## RTG HQ (separate app)
 - `rtg/` is its own app for Road to Glory careers, with its own version, settings folder and `rtg-update.json`. It started as a copy of `app/`, and changes to one do not reach the other
 - `rtg/rtg.js` is the player side. It only reads saves
-- `rtg/rtgphone.js` coach texts, the schools list and the numbers read from `LGPL`: `LPLV` coach trust (max 1000), `LPRP` skill points. `LTRP` and `LMTR` are recorded in state but not identified; one may be legend score
+- `rtg/rtgphone.js` coach texts, the schools list and the numbers read from `LGPL`: `LPLV` coach trust (max 1000), `LPRP` skill points, `LMTR` legend score (all confirmed on screen by the user). `LTRP` is recorded in state but not identified
 - High school saves: the player's team has `CGID` 24, week is `SGNM`, opponents come from `HSTM`/`HSPG`, and `RCPR` rows for his `PGID` hold the real schools and points (`PTCM` is his commitment). No high school coach exists in the save, so that name is made up
 - High school players are minors: football, school, family and recruiting talk only
 - Transfer portal, not built yet: it opens only in the offseason, never mid-season. A test swap (player, `LGPL`, `DEID`, `STTM`, `TMCO`) loaded, played and saved in the game. An offseason RTG save is needed first

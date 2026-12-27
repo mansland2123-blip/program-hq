@@ -52,7 +52,7 @@ function build(buf){
   w.spots={};for(const t in w.size)w.spots[t]=70-w.size[t];
   if(w.wait&&!w.off){const g={},stay={};for(const p of Object.values(w.P)){if(p.tag===3)g[p.team]=(g[p.team]||0)+1;if(!p.tag)stay[p.team]=(stay[p.team]||0)+1}
     if(Object.values(g).reduce((a,b)=>a+b,0)>Object.keys(w.size).length*5){w.off=w.early=true;for(const r of R('TRAN'))if(!r.TRYR&&w.P[r.PGID]?.tag===1){w.P[r.PGID].going=r.PTID;stay[r.PTID]=(stay[r.PTID]||0)+1}for(const t in w.size)w.spots[t]=Math.max(0,Math.min(g[t]||0,70-(stay[t]||0)))}}
-  if(self){w.me={id:self.PGID,key:self.PFNA+' '+self.PLNA+':'+self.RCHD,hs,moved:!hs&&self.POID!==self.PGID&&self.POID<42000,was:self.POID,off:!hs&&se.SEWN>=se.SEOW,trust:hs?null:rtg.LPLV,skill:rtg.LPRP,raw:[rtg.LTRP,rtg.LMTR,rtg.LTRC,rtg.LTRT],rt:self};w.fresh=w.first=w.off=w.early=false;w.from=null}
+  if(self){w.me={id:self.PGID,key:self.PFNA+' '+self.PLNA+':'+self.RCHD,hs,moved:!hs&&self.POID!==self.PGID&&self.POID<42000,was:self.POID,off:!hs&&se.SEWN>=se.SEOW,trust:hs?null:rtg.LPLV,skill:rtg.LPRP,legend:rtg.LMTR,raw:[rtg.LTRP,rtg.LMTR,rtg.LTRC,rtg.LTRT],rt:self};w.fresh=w.first=w.off=w.early=false;w.from=null}
   if(hs){const T=R('RCPR').filter(r=>r.PRSI===self.PGID),m={};for(const r of T)for(let i=1;i<=10;i++){const n=String(i).padStart(2,'0'),t=w.teams[r['PT'+n]];if(t&&r['PS'+n]>0)m[t.TGID]=Math.max(m[t.TGID]||0,r['PS'+n])}
     w.me.sch=Object.entries(m).map(([i,s])=>({t:w.teams[i],s})).sort((a,b)=>b.s-a.s);w.me.to=w.teams[T.find(r=>w.teams[r.PTCM])?.PTCM]||null}
   w.roster=Object.values(w.P).filter(p=>p.team===T).sort((a,b)=>b.ovr-a.ovr);

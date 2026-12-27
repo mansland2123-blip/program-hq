@@ -114,7 +114,7 @@ function tiles(){if(W.me.hs)return hsTiles();const p=me(),c=p.car[W.yi]||{},o=c.
    df:()=>[['Tackles',(d.sdta||0)+(d.sdht||0),`${d.sdtl||0} for loss`],['Sacks',(d.slsk||0)+(d.slhs||0)/2,'This season'],['Interceptions',d.ssin||0,`${d.sdpd||0} passes broken up`]]}[kind()]?.()||[['Team rushing yards',n(W.played.reduce((s,g)=>s+facts(g).rush,0)),'This season'],['Points per game',W.ppg.toFixed(1),W.played.length?`No. ${W.ppgR} nationally`:'No games yet'],['Record',`${W.W}-${W.L}`,esc(W.conf)]];
   t.push(['Depth chart',spot()?p.pos+spot():'Not listed',`${p.ovr} overall${starts()?', starter':''}`]);
   return`<div class="kpi">${t.map(x=>`<div><span class="mut">${x[0]}</span><div class="big">${x[1]}</div><span class="sm mut">${x[2]}</span></div>`).join('')}</div>`}
-const NAV2=()=>W.me.hs?RNAV.filter(x=>x[0]!=='nation'):RNAV;
+const NAV2=()=>W.me.hs?RNAV.filter(x=>x[0]!=='nation').map(x=>x[0]==='campus'?['campus','School life']:x):RNAV;
 const RV={
 desk(){const p=me(),c=ctx(),n=W.next,g=n||W.last,o=g&&tc(g.opp),m=tc(W.t),D=W.depth[p.pos]||[];
   const hero=g?`<section class="hero"><div class="side" style="background:${m.a};color:${m.on}"><div class="sm">${rk(W.t)?'No. '+W.t.TCRK+', ':''}${W.W}-${W.L}</div><div class="big">${esc(W.t.TDNA)}</div><div class="sm">${esc(W.t.TMNA)}</div></div>
@@ -122,7 +122,7 @@ desk(){const p=me(),c=ctx(),n=W.next,g=n||W.last,o=g&&tc(g.opp),m=tc(W.t),D=W.de
    <div class="side r" style="background:${o.a};color:${o.on}"><div class="sm">${rk(g.opp)?'No. '+g.opp.TCRK+', ':''}${rec(g.opp)}</div><div class="big">${esc(g.opp.TDNA)}</div><div class="sm">${esc(g.opp.TMNA)}</div></div></section>`:'';
   return hd(esc(p.name),esc(rtgRole())+(p.st?', from '+esc(p.st):''))+hero+tiles()+`<div class="grid"><section>${portalCard()}
    ${c?`<div class="card"><h3>The press wants you</h3><button class="todo" data-tab="press"><span><b>${esc(c.title)}</b><span class="mut sm">Reporters are waiting</span></span><span class="go acc">Open</span></button></div>`:''}
-   <div class="card"><h3>Your games</h3>${gameLog()}</div>
+   ${campusCard()}<div class="card"><h3>Your games</h3>${gameLog()}</div>
    <div class="card">${news().slice(0,3).map((s,i)=>story(s,!i)).join('')}<button class="btn" data-tab="news">All news</button></div></section>
   <aside>${pointsCard()}<div class="card"><h3>Where you stand</h3>${meters()}</div>${D.length?`<div class="card"><h3>${p.pos} depth chart</h3><table>${D.map((x,i)=>`<tr class="${x.id===p.id?'me':''}"><td class="n">${i+1}</td><td>${plink(x)}</td><td class="n">${x.ovr}</td></tr>`).join('')}</table></div>`:''}
    ${p.spd<10?'':`<div class="card"><h3>Your ratings</h3>${[['Overall',p.ovr],['Speed',p.spd],['Acceleration',p.acc],['Agility',p.agi],['Strength',p.str],['Awareness',p.awr]].map(r=>meter(r[0],r[1],r[1])).join('')}</div>`}</aside></div>`}};
@@ -152,6 +152,6 @@ aiReact=async(q,said)=>{if(!W.me)return dynAR(q,said);const d=await rtgAsk(`A re
   return d&&{head:d.headline,follow:d.follow_up,fx:clampFx(d.effects)}};
 
 /* ---------- opening a career ---------- */
-function rtgUse(s,same){if(S.meta&&S.meta.t!==T())S.mv=W.year;checkGames();reconcile();keepPoints();rtgInbox();S.meta={c:whose(),t:T(),w:W.wkn,y:W.year,g:W.played.length,l:`${me().last}, ${W.year} ${W.t.TDNA} ${W.W}-${W.L}`};persist();
+function rtgUse(s,same){if(S.meta&&S.meta.t!==T())S.mv=W.year;checkGames();reconcile();keepPoints();rtgInbox();campusWeek();S.meta={c:whose(),t:T(),w:W.wkn,y:W.year,g:W.played.length,l:`${me().last}, ${W.year} ${W.t.TDNA} ${W.W}-${W.L}`};persist();
   if(!same||(view&&view.k!=='pc'&&view.k!=='p'))view=null;const c=ctx(),k=c&&c.k;
   if(k&&told&&k!==told&&!document.hasFocus()){const n=new Notification('The press wants you',{body:c.title});n.onclick=()=>{HQ.front();go('press')}}told=k||told||'none';render(!same)}

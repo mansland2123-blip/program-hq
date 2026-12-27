@@ -20,6 +20,7 @@ A new exe is only needed when `app/boot.js`, Electron or `node_modules` changes:
 ## RTG HQ (separate app)
 - `rtg/` is its own app for Road to Glory careers, with its own version, settings folder and `rtg-update.json`. It started as a copy of `app/`, and changes to one do not reach the other
 - `rtg/rtg.js` is the player side. It only reads saves
+- Transfer portal, not built yet: it opens only in the offseason, never mid-season. A test swap (player, `LGPL`, `DEID`, `STTM`, `TMCO`) loaded, played and saved in the game. An offseason RTG save is needed first
 - Release: `APP=rtg node tool/release.mjs "..."`. New exe: `cd tool && APP=rtg node pack.mjs win32`
 
 ## Rules

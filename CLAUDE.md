@@ -15,6 +15,7 @@ A new exe is only needed when `app/boot.js`, Electron or `node_modules` changes:
 - `app/main.js` windows, files, settings, keys. `app/updater.js` updates. `app/ai.js` AI providers
 - `app/engine.js` reads the save (TDB database) and builds stories and questions
 - `app/talk.js` conversations and AI prompts. `app/ui.js`, `style.css` screens
+- `app/rtg.js` Road to Glory mode: `W.me` is set when the save has a player career (`LGPL` table) and no user coach. Read only
 - `build.py` makes the optional `app/starter.gz` sample from `save/USR-DATA`. Public builds must not contain it: `PUBLIC=1 node pack.mjs win32`, then attach the zip to a GitHub release
 
 ## Rules

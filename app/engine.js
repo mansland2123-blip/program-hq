@@ -2,7 +2,7 @@
 /* ---------- save reader (read-only) ---------- */
 function parseTDB(buf){
   const d=new DataView(buf),u=new Uint8Array(buf);
-  if(u[0]!==0x44||u[1]!==0x42)throw Error('That is not a dynasty save. Pick the file named USR-DATA.');
+  if(u[0]!==0x44||u[1]!==0x42)throw Error('That is not an NCAA 14 save. Pick the file named USR-DATA.');
   const n=d.getUint32(16),base=24+8*n,T={};
   const nm=o=>String.fromCharCode(u[o+3],u[o+2],u[o+1],u[o]);
   for(let i=0;i<n;i++){
@@ -29,7 +29,10 @@ const YR=['Freshman','Sophomore','Junior','Senior'];
 const state=r=>ST[r>>8]||'';
 function build(buf){
   const R=parseTDB(buf),w={};
-  const se=R('SEAI')[0],coach=R('COCH').find(c=>c.CFUC===1);
+  const se=R('SEAI')[0],rtg=R('LGPL')[0];let coach=R('COCH').find(c=>c.CFUC===1);
+  // Road to Glory: the user is a player, so the program is seen from his team
+  const self=!coach&&rtg?R('PLAY').find(p=>p.PGID===rtg.PGID&&p.TGID===rtg.TGID):null;if(!coach&&rtg&&!self)throw Error('This Road to Glory player is not on a college roster yet. Program HQ picks up the story in college.');
+  if(self){coach=R('COCH').find(c=>c.TGID===rtg.TGID&&c.COPS===0);if(!coach)throw Error('No head coach was found for your team in this save.')}
   if(!coach)throw Error('No user-controlled coach was found in this save.');
   w.wkn=se.SEWN;w.pro=new Set(R('PPRO').map(r=>r.PGID));w.coach=coach;w.year=2013+se.SEYR;w.yi=se.SEYR;
   w.teams={};for(const t of R('TEAM'))w.teams[t.TGID]=t;
@@ -46,6 +49,7 @@ function build(buf){
   w.spots={};for(const t in w.size)w.spots[t]=70-w.size[t];
   if(w.wait&&!w.off){const g={},stay={};for(const p of Object.values(w.P)){if(p.tag===3)g[p.team]=(g[p.team]||0)+1;if(!p.tag)stay[p.team]=(stay[p.team]||0)+1}
     if(Object.values(g).reduce((a,b)=>a+b,0)>Object.keys(w.size).length*5){w.off=w.early=true;for(const r of R('TRAN'))if(!r.TRYR&&w.P[r.PGID]?.tag===1){w.P[r.PGID].going=r.PTID;stay[r.PTID]=(stay[r.PTID]||0)+1}for(const t in w.size)w.spots[t]=Math.max(0,Math.min(g[t]||0,70-(stay[t]||0)))}}
+  if(self){w.me={id:self.PGID,key:self.PFNA+' '+self.PLNA+':'+self.RCHD,moved:self.POID!==self.PGID};w.fresh=w.first=w.off=w.early=false;w.from=null}
   w.roster=Object.values(w.P).filter(p=>p.team===T).sort((a,b)=>b.ovr-a.ovr);
   for(const[tn,k]of[['PSOF','o'],['PSDE','d'],['PSKI','k']])for(const r of R(tn)){const p=w.P[r.PGID];if(p&&(p.team===T||tn==='PSOF')){(p.car[r.SEYR]??={})[k]=r}}
   const bowls={};for(const b of R('BOWL'))bowls[b.SEWN+'-'+b.SGNM]=b.BNME;w.bowls=bowls;
@@ -108,7 +112,7 @@ const rk=t=>t.TCRK>0&&t.TCRK<=25?'#'+t.TCRK+' ':'';
 const rec=t=>t.TSWI+'-'+t.TSLO;
 const T=()=>W.t.TGID;
 let W=null,S=null;
-const coachName=()=>S.name||(W.coach.CFNM+' '+W.coach.CLNM).trim();
+const coachName=()=>W.me?W.P[W.me.id].name:S.name||(W.coach.CFNM+' '+W.coach.CLNM).trim();
 const coachLast=()=>coachName().split(' ').at(-1);
 const bump=fx=>{for(const k in fx)if(k in S.m)S.m[k]=Math.max(0,Math.min(100,S.m[k]+fx[k]*.6))};
 /* ---------- game analysis ---------- */

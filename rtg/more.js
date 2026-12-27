@@ -3,8 +3,9 @@
 const RN=['Rushing yards','Rushing touchdowns','Passing yards','Passing touchdowns','Catches','Receiving yards','Receiving touchdowns','Sacks','Interceptions'],RT=['Game','Season','Career'];
 const CR={HC:'Head coach',OC:'Offensive coordinator',DC:'Defensive coordinator'};
 function extend(R,w){const T=w.t.TGID,sec={};for(const r of R('CPRF'))sec[r.CCID]=r.JSCP;
-  w.coaches={};for(const c of R('COCH')){const name=(c.CFNM+' '+c.CLNM).trim(),t=w.teams[c.TGID]||null;if(!name||(c.CFUC!==1&&(name==='New Coach'||/^New Coach/.test(name))))continue;
+  w.coaches={};for(const c of R('COCH')){const name=(c.CFNM+' '+c.CLNM).trim(),t=w.teams[c.TGID]||null;if(c.TGID>=600)continue;if(!name||(c.CFUC!==1&&(name==='New Coach'||/^New Coach/.test(name))))continue;
     w.coaches[c.CCID]={id:c.CCID,name,last:c.CLNM,role:['HC','OC','DC'][c.COPS]||'HC',t,prev:w.teams[c.PTID]||null,cw:c.CCWI,cl:c.CCLO,sw:t&&c.COPS?t.TSWI:c.CSWI,sl:t&&c.COPS?t.TSLO:c.CSLO,tw:c.CTWN,tl:c.COTL,bw:c.CBLW,bl:c.CBLL,age:c.CAGE,yrs:c.CYCD,sec:sec[c.CCID],me:c.CFUC===1}}
+  if(w.me?.hs)w.coaches.hs={id:'hs',name:'Coach '+w.coach.CLNM,last:w.coach.CLNM,role:'HC',t:w.t,prev:null,cw:0,cl:0,sw:w.W,sl:w.L,tw:0,tl:0,bw:0,bl:0,hs:1};
   w.staff=Object.values(w.coaches).filter(c=>c.t===w.t&&!c.me);
   w.recs=R('RBKS').filter(r=>r.RCDM===T).map(r=>({i:r.RCDI,ty:r.RCDT,who:r.RCDH,v:r.RCDV,opp:r.RCDO,prev:r.RCDE,pv:r.RCDA,mine:r.RCDU!=='CPU'})).sort((a,b)=>a.i-b.i||a.ty-b.ty);
   const sc={};for(const r of R('BSCS'))(sc[r.SEWN+'-'+r.SGNM]??=[]).push(r);

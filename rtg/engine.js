@@ -32,10 +32,13 @@ function build(buf){
   const se=R('SEAI')[0],rtg=R('LGPL')[0];let coach=R('COCH').find(c=>c.CFUC===1);
   // Road to Glory: the user is a player, so the program is seen from his team
   const self=!coach&&rtg?R('PLAY').find(p=>p.PGID===rtg.PGID&&p.TGID===rtg.TGID):null;if(!coach&&rtg&&!self)throw Error('This Road to Glory player is not on a college roster yet. RTG HQ picks up the story in college.');
-  if(self){coach=R('COCH').find(c=>c.TGID===rtg.TGID&&c.COPS===0);if(!coach)throw Error('No head coach was found for your team in this save.')}
+  // high school careers: the save has the schedule, the school names and the colleges recruiting the player, but no high school coach
+  const hsT=self&&R('TEAM').find(t=>t.TGID===self.TGID),hs=!!hsT&&(R('CONF').find(c=>c.CGID===hsT.CGID)||{}).CNAM==='High School';
+  if(hs)coach={CCID:'hs',CFNM:'Coach',CLNM:['Reynolds','Whitaker','Dawkins','Mercer','Tolliver','Hargrove'][hash(self.PFNA+self.PLNA+self.TGID)%6],TGID:self.TGID,PTID:self.TGID,COPS:0,CTYR:1,CFUC:0};
+  else if(self){coach=R('COCH').find(c=>c.TGID===rtg.TGID&&c.COPS===0);if(!coach)throw Error('No head coach was found for your team in this save.')}
   if(!self)throw Error('That is a dynasty save. Open it in Program HQ.');
   w.wkn=se.SEWN;w.pro=new Set(R('PPRO').map(r=>r.PGID));w.coach=coach;w.year=2013+se.SEYR;w.yi=se.SEYR;
-  w.teams={};for(const t of R('TEAM'))w.teams[t.TGID]=t;
+  w.teams={};for(const t of R('TEAM'))w.teams[t.TGID]=t;const hsN={},hsG={};if(hs){for(const h of R('HSTM')){hsN[h.HSTI]=h;const t=w.teams[h.TGID];if(t&&h.HSTC&&!t.hsn){t.hsn=1;t.TDNA=h.HSTC;t.TMNA=h.TMNC||t.TMNA}}for(const g of R('HSPG'))hsG[g.HSPI]=g}
   w.t=w.teams[coach.TGID];w.role=['HC','OC','DC'][coach.COPS]||'HC';if(!w.t)throw Error('Your coach is between jobs in this save. Advance in the game and save again.');
   // hired away after the season: this year's games at the new school were not yours
   w.from=w.teams[coach.PTID]||null;w.fresh=se.SEWN>=se.SEOW&&coach.CTYR===0&&!!w.from&&w.from!==w.t;w.first=coach.CTYR===0&&!!w.from&&w.from!==w.t;
@@ -49,7 +52,9 @@ function build(buf){
   w.spots={};for(const t in w.size)w.spots[t]=70-w.size[t];
   if(w.wait&&!w.off){const g={},stay={};for(const p of Object.values(w.P)){if(p.tag===3)g[p.team]=(g[p.team]||0)+1;if(!p.tag)stay[p.team]=(stay[p.team]||0)+1}
     if(Object.values(g).reduce((a,b)=>a+b,0)>Object.keys(w.size).length*5){w.off=w.early=true;for(const r of R('TRAN'))if(!r.TRYR&&w.P[r.PGID]?.tag===1){w.P[r.PGID].going=r.PTID;stay[r.PTID]=(stay[r.PTID]||0)+1}for(const t in w.size)w.spots[t]=Math.max(0,Math.min(g[t]||0,70-(stay[t]||0)))}}
-  if(self){w.me={id:self.PGID,key:self.PFNA+' '+self.PLNA+':'+self.RCHD,moved:self.POID!==self.PGID,was:self.POID};w.fresh=w.first=w.off=w.early=false;w.from=null}
+  if(self){w.me={id:self.PGID,key:self.PFNA+' '+self.PLNA+':'+self.RCHD,hs,moved:!hs&&self.POID!==self.PGID&&self.POID<42000,was:self.POID,off:!hs&&se.SEWN>=se.SEOW,trust:hs?null:rtg.LPLV,skill:rtg.LPRP,raw:[rtg.LTRP,rtg.LMTR,rtg.LTRC,rtg.LTRT],rt:self};w.fresh=w.first=w.off=w.early=false;w.from=null}
+  if(hs){const T=R('RCPR').filter(r=>r.PRSI===self.PGID),m={};for(const r of T)for(let i=1;i<=10;i++){const n=String(i).padStart(2,'0'),t=w.teams[r['PT'+n]];if(t&&r['PS'+n]>0)m[t.TGID]=Math.max(m[t.TGID]||0,r['PS'+n])}
+    w.me.sch=Object.entries(m).map(([i,s])=>({t:w.teams[i],s})).sort((a,b)=>b.s-a.s);w.me.to=w.teams[T.find(r=>w.teams[r.PTCM])?.PTCM]||null}
   w.roster=Object.values(w.P).filter(p=>p.team===T).sort((a,b)=>b.ovr-a.ovr);
   for(const[tn,k]of[['PSOF','o'],['PSDE','d'],['PSKI','k']])for(const r of R(tn)){const p=w.P[r.PGID];if(p&&(p.team===T||tn==='PSOF')){(p.car[r.SEYR]??={})[k]=r}}
   const bowls={};for(const b of R('BOWL'))bowls[b.SEWN+'-'+b.SGNM]=b.BNME;w.bowls=bowls;
@@ -58,9 +63,10 @@ function build(buf){
   for(const r of R('BDEF'))(def[r.SEWN+'-'+r.SGNM]??=[]).push(r);
   for(const r of R('WQSC'))(qs[r.SEWN+'-'+r.SGNM]??=[]).push(r);
   w.all=R('SCHD');
-  const gamesOf=T=>w.all.filter(g=>g.GATG===T||g.GHTG===T).sort((a,b)=>a.SEWN-b.SEWN).map(g=>{
-    const home=g.GHTG===T,k=g.SEWN+'-'+g.SGNM,o=w.teams[home?g.GATG:g.GHTG]||{TDNA:'Opponent',TMNA:'opponent',TGID:-1};
-    const G={key:w.year+'-'+k,wk:g.SEWN,home,opp:o,us:home?g.GHSC:g.GASC,them:home?g.GASC:g.GHSC,done:g.GSTA>=2,ot:g.GFOT,bowl:bowls[k]};
+  const gamesOf=T=>w.all.filter(g=>g.GATG===T||g.GHTG===T).sort((a,b)=>a.SEWN-b.SEWN||a.SGNM-b.SGNM).map(g=>{
+    const home=g.GHTG===T,k=g.SEWN+'-'+g.SGNM;let o=w.teams[home?g.GATG:g.GHTG]||{TDNA:'Opponent',TMNA:'opponent',TGID:-1};
+    if(hs&&hsG[g.SGNM]){const h=hsN[hsG[g.SGNM][home?'HSPA':'HSPH']];if(h?.HSTC&&h.TGID===o.TGID)o={...o,TDNA:h.HSTC,TMNA:h.TMNC||o.TMNA}}
+    const G={key:(hs?'HS'+w.year%100:w.year)+'-'+k,wk:hs?g.SGNM+1:g.SEWN,home,opp:o,us:home?g.GHSC:g.GASC,them:home?g.GASC:g.GHSC,done:g.GSTA>=2,ot:g.GFOT,bowl:bowls[k]};
     G.win=G.us>G.them;G.mar=G.us-G.them;
     const q=(qs[k]||[]).filter(x=>x.GQTR<=5).sort((a,b)=>a.GQTR-b.GQTR).map(x=>home?[x.GHSC,x.GASC]:[x.GASC,x.GHSC]);
     G.q=q.length>=4&&q.reduce((s,x)=>s+x[0],0)===G.us&&q.reduce((s,x)=>s+x[1],0)===G.them?q:null;
@@ -70,7 +76,7 @@ function build(buf){
     return G});
   w.games=gamesOf(T);w.gamesOf=gamesOf;
   w.played=w.games.filter(g=>g.done);w.last=w.played.at(-1);w.next=w.games.find(g=>!g.done&&(!w.last||g.wk>w.last.wk));
-  w.W=w.played.filter(g=>g.win).length;w.L=w.played.length-w.W;w.rank=w.t.TCRK;
+  if(hs)w.wkn=w.played.length;w.W=w.played.filter(g=>g.win).length;w.L=w.played.length-w.W;w.rank=w.t.TCRK;
   w.streak=0;for(let i=w.played.length-1;i>=0&&w.played[i].win===w.last.win;i--)w.streak+=w.last.win?1:-1;
   w.hist=R('TSHS').filter(r=>r.TGID===T).map(r=>({y:2013+r.SEYR,w:r.WINS,l:r.LOSE})).sort((a,b)=>a.y-b.y);
   const cur=w.hist.find(h=>h.y===w.year);if(cur){cur.w=w.W;cur.l=w.L}else if(w.played.length)w.hist.push({y:w.year,w:w.W,l:w.L});

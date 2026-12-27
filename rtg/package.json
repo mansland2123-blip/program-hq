@@ -1,7 +1,7 @@
 {
   "name": "rtg-hq",
   "productName": "RTG HQ",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Your Road to Glory career, on and off the field",
   "main": "boot.js",
   "private": true,

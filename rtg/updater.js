@@ -1,6 +1,6 @@
 // Fetches new app code. The update is one file: {app,version,shell,notes,files:{name:base64},sha256}
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const P=global.PHQ;
-const NEED=['main.js','preload.js','index.html','ui.js','engine.js','talk.js','more.js','phone.js','style.css','ai.js','finder.js','updater.js','life.js','social.js','rtg.js','rtgphone.js','campus.js'];
+const NEED=['main.js','preload.js','index.html','ui.js','engine.js','talk.js','more.js','phone.js','style.css','ai.js','finder.js','updater.js','life.js','social.js','rtg.js','rtgphone.js','campus.js','portal.js'];
 const digest=f=>crypto.createHash('sha256').update(Object.keys(f).sort().map(k=>k+':'+f[k]).join('\n')).digest('hex');
 function feed(s){s=String(s||'').trim();const m=s.match(/^(?:https:\/\/github\.com\/)?([\w-]+)\/([\w.-]+?)(?:\.git)?\/?$/);if(m)return`https://raw.githubusercontent.com/${m[1]}/${m[2]}/main/rtg-update.json`;
   if(/^https:\/\/\S+$/.test(s)||(process.env.PHQ_ROOT&&/^http:\/\/127\.0\.0\.1:/.test(s)))return s;return null}

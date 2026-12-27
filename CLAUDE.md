@@ -17,22 +17,11 @@ A new exe is only needed when `app/boot.js`, Electron or `node_modules` changes:
 - `app/talk.js` conversations and AI prompts. `app/ui.js`, `style.css` screens
 - `build.py` makes the optional `app/starter.gz` sample from `save/USR-DATA`. Public builds must not contain it: `PUBLIC=1 node pack.mjs win32`, then attach the zip to a GitHub release
 
-## RTG HQ (separate app)
-- `rtg/` is its own app for Road to Glory careers, with its own version, settings folder and `rtg-update.json`. It started as a copy of `app/`, and changes to one do not reach the other
-- `rtg/rtg.js` is the player side. It only reads saves (`rtg/portal.js` is the one exception)
-- `rtg/rtgphone.js` coach texts, the schools list and the numbers read from `LGPL`: `LPLV` coach trust (max 1000), `LPRP` skill points, `LMTR` legend score (all confirmed on screen by the user). `LTRP` is recorded in state but not identified
-- `rtg/squad.js` what every coach knows about his roster: who graduates, who could go pro or transfer, and needs. Learned by comparing one save before and after an offseason: seniors leave unless `PRSD` is 1 (redshirting this season), early pros are juniors and redshirt sophomores 87 and up, transfers are nearly all buried freshmen. Coaches must say "could" for the last two
-- `rtg/look.js` logos, jersey, matchup graphics and the main screens, loaded last. Team logos are trademarks: never commit one. `main.js` downloads them from ESPN by the ids in `LOGOID` and keeps them in the settings folder; teams without one get a drawn crest
-- `rtg/campus.js` classes, friends (real teammates), free time and weekly events. All invented, kept in `S.cam`, one draw per game week. An event needs a `w` condition that is true in the save, and must suit high school too unless it checks `hsk()`
-- High school saves: the player's team has `CGID` 24, week is `SGNM`, opponents come from `HSTM`/`HSPG`, and `RCPR` rows for his `PGID` hold the real schools and points (`PTCM` is his commitment). No high school coach exists in the save, so that name is made up
-- High school results: `HSPG.HSPW` is -1 until played, then `HSAS`/`HSHS` are the away and home scores (confirmed by a known 42-14 home win). No player stats are saved in high school, even for played games. Other schools' records are made up by the game
-- High school players are minors: football, school, family and recruiting talk only
-- Transfer portal: opens the week after the player's last game (his bowl, or week 17 with no bowl), which is the only offseason week RTG gives. Never mid-season, one move a year. The story side is in `rtg/rtgphone.js`
-- `rtg/portal.js` makes the real move: he trades places with a player at his position (a senior first, then the lowest rated), then `LGPL`, `DEID`, `STTM.CFUC` and `TMCO.SLNU` point at the new school. A mid-season version of this swap was played through a full season and an offseason. The user confirmed the portal-week version works in the game. Advancing to the next season after it has not been reported yet
-- Release: `APP=rtg node tool/release.mjs "..."`. This writes `rtg-update.json`, and pushing it to `main` ships to RTG HQ users. New exe: `cd tool && APP=rtg PUBLIC=1 node pack.mjs win32`, zipped as `RTG-HQ-Windows.zip` on a release tagged `rtg-vX.Y.Z` with `make_latest=false`, because Program HQ's download link uses the latest release. Update the link in `rtg/README.md`
+## RTG HQ
+The Road to Glory app is a separate project in `mansland2123-blip/rtg-hq`. Don't add Road to Glory work here.
 
 ## Rules
 - This repository is public. Never commit saves, `starter.gz`, keys or personal details.
-- Only `app/portal.js` and `rtg/portal.js` may change a save: portal week only, backup first, checks before and after. Everything else only reads.
+- Only `app/portal.js` may change a save: portal week only, backup first, checks before and after. Everything else only reads.
 - Results come from the save. Never ask the user to type in results.
 - Anything invented (personalities, trust, priorities) is labelled as Program HQ's own.

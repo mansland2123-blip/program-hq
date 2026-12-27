@@ -38,10 +38,14 @@ function build(buf){
   w.from=w.teams[coach.PTID]||null;w.fresh=se.SEWN>=se.SEOW&&coach.CTYR===0&&!!w.from&&w.from!==w.t;w.first=coach.CTYR===0&&!!w.from&&w.from!==w.t;
   const T=w.t.TGID;
   w.conf=(R('CONF').find(c=>c.CGID===w.t.CGID)||{}).CNAM||'';
-  w.P={};for(const p of R('PLAY')){w.P[p.PGID]={id:p.PGID,team:p.TGID,first:p.PFNA,last:p.PLNA,name:p.PFNA+' '+p.PLNA,no:p.PJEN,ovr:p.POVR,pos:POS[p.PPOS]||'ATH',yr:p.PYEA,rs:p.PRSD===2,h:p.PHGT,w:p.PWGT+160,st:state(p.RCHD),spd:p.PSPD,awr:p.PAWR,str:p.PSTR,agi:p.PAGI,acc:p.PACC,car:{}}}
+  w.P={};for(const p of R('PLAY')){w.P[p.PGID]={id:p.PGID,team:p.TGID,first:p.PFNA,last:p.PLNA,name:p.PFNA+' '+p.PLNA,no:p.PJEN,ovr:p.POVR,pos:POS[p.PPOS]||'ATH',yr:p.PYEA,rs:p.PRSD===2,h:p.PHGT,w:p.PWGT+160,st:state(p.RCHD),spd:p.PSPD,awr:p.PAWR,str:p.PSTR,agi:p.PAGI,acc:p.PACC,tag:p.PTYP||0,car:{}}}
   w.size={};for(const p of Object.values(w.P))w.size[p.team]=(w.size[p.team]||0)+1;
   // portal week: the first offseason week, once players have left and rosters have room
   w.wait=se.SEWN===se.SEOW;w.off=w.wait&&Object.keys(w.P).length<Object.keys(w.size).length*66;
+  // first half of portal week: the game has tagged who graduates and who transfers, but has not moved anyone yet
+  w.spots={};for(const t in w.size)w.spots[t]=70-w.size[t];
+  if(w.wait&&!w.off){const g={},stay={};for(const p of Object.values(w.P)){if(p.tag===3)g[p.team]=(g[p.team]||0)+1;if(!p.tag)stay[p.team]=(stay[p.team]||0)+1}
+    if(Object.values(g).reduce((a,b)=>a+b,0)>Object.keys(w.size).length*5){w.off=w.early=true;for(const r of R('TRAN'))if(!r.TRYR&&w.P[r.PGID]?.tag===1){w.P[r.PGID].going=r.PTID;stay[r.PTID]=(stay[r.PTID]||0)+1}for(const t in w.size)w.spots[t]=Math.max(0,Math.min(g[t]||0,70-(stay[t]||0)))}}
   w.roster=Object.values(w.P).filter(p=>p.team===T).sort((a,b)=>b.ovr-a.ovr);
   for(const[tn,k]of[['PSOF','o'],['PSDE','d'],['PSKI','k']])for(const r of R(tn)){const p=w.P[r.PGID];if(p&&(p.team===T||tn==='PSOF')){(p.car[r.SEYR]??={})[k]=r}}
   const bowls={};for(const b of R('BOWL'))bowls[b.SEWN+'-'+b.SGNM]=b.BNME;w.bowls=bowls;

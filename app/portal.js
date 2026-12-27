@@ -27,12 +27,12 @@ class Save{
   del(t,i){const[n,f]=this.free(t),r=this.row(t,i);this.b.writeUInt16BE(f,r);this.b[r+this.T[t].len-1]|=1;this.setFree(t,n+1,i)}
   spans(){return this.order.map(([o,k],j)=>[o,k,j+1<this.order.length?this.order[j+1][0]:this.size-4])}
   seal(){for(const[o,,z]of this.spans()){this.b.writeUInt32BE(crc(this.b,o+4,o+36),o+36);this.b.writeUInt32BE(crc(this.b,o+40,z),z)}}
-  players(){const P={};for(const i of this.each('PLAY')){const id=this.get('PLAY',i,'PGID');P[id]={i,id,team:this.get('PLAY',i,'TGID'),pos:this.get('PLAY',i,'PPOS'),ovr:this.get('PLAY',i,'POVR'),no:this.get('PLAY',i,'PJEN'),last:this.str(i,'PLNA'),first:this.str(i,'PFNA')}}return P}
+  players(){const P={};for(const i of this.each('PLAY')){const id=this.get('PLAY',i,'PGID');P[id]={i,id,team:this.get('PLAY',i,'TGID'),pos:this.get('PLAY',i,'PPOS'),ovr:this.get('PLAY',i,'POVR'),no:this.get('PLAY',i,'PJEN'),tag:this.T.PLAY.F.PTYP?this.get('PLAY',i,'PTYP'):0,last:this.str(i,'PLNA'),first:this.str(i,'PFNA')}}return P}
   str(i,k){const f=this.T.PLAY.F[k],r=this.row('PLAY',i)+(f.o>>3),s=this.b.toString('latin1',r,r+(f.w>>3));return s.split('\0')[0]}
   bad(){const E=new Set,b=this.b;for(const[o,k,z]of this.spans()){if(crc(b,o+4,o+36)!==b.readUInt32BE(o+36)||crc(b,o+40,z)!==b.readUInt32BE(z))E.add('checksum '+k);let[n,f]=this.free(k),c=0;while(f!==NONE&&c<=n){if(f>=this.T[k].n||!this.dead(k,f))break;c++;f=b.readUInt16BE(this.row(k,f))}if(c!==n)E.add('free rows '+k)}
     const P=this.players(),live=[...this.each('PLAY')].length,J=new Set,tr=new Set,sit=new Set;if(Object.keys(P).length!==live)E.add('two players share an ID');
     for(const p of Object.values(P)){if(Math.floor(p.id/70)!==p.team)E.add('player on the wrong team '+p.id);const j=p.team+':'+p.no;if(J.has(j))E.add('same jersey twice '+j);J.add(j)}
-    for(const i of this.each('TRAN')){const id=this.get('TRAN',i,'PGID');if(tr.has(id)||!P[id])E.add('transfer record '+id);tr.add(id);if(!this.get('TRAN',i,'TRYR'))sit.add(id)}
+    for(const i of this.each('TRAN')){const id=this.get('TRAN',i,'PGID');if(tr.has(id)||!P[id])E.add('transfer record '+id);tr.add(id);if(!this.get('TRAN',i,'TRYR')&&P[id]?.tag!==1)sit.add(id)}
     const D=new Set;for(const i of this.each('DCHT')){const id=this.get('DCHT',i,'PGID'),t=this.get('DCHT',i,'TGID'),k=[t,this.get('DCHT',i,'PPOS'),this.get('DCHT',i,'ddep')].join(':');if(!P[id]||P[id].team!==t||sit.has(id)||D.has(k))E.add('depth chart '+id);D.add(k)}
     for(const t of STATS){const s=new Set;for(const i of this.each(t)){const k=this.get(t,i,'PGID')+':'+this.get(t,i,'SEYR');if(s.has(k))E.add('season listed twice '+t+k);s.add(k)}}
     return E}
@@ -43,10 +43,18 @@ const tranRow=(s,id)=>{for(const i of s.each('TRAN'))if(s.get('TRAN',i,'PGID')==
 // the week players leave: the first offseason week, when rosters have open spots
 const portalWeek=s=>s.get('SEAI',0,'SEWN')===s.get('SEAI',0,'SEOW');
 const roomy=s=>{const P=Object.values(s.players());return P.length<new Set(P.map(p=>p.team)).size*66};
-function swap(s,a,b){const P=s.players(),A=P[a],B=P[b];if(!A||!B)throw Error('A player in that trade is no longer in the save.');if(A.team===B.team)throw Error('Those players are already teammates.');if(A.pos!==B.pos)throw Error('Both players in a trade must play the same position.');
+// earlier the same week: the game has tagged who graduates (3) and who transfers (1), but rosters are still full
+const tagged=s=>{const P=Object.values(s.players());return P.filter(p=>p.tag===3).length>new Set(P.map(p=>p.team)).size*5};
+// a player joins by trading places with someone already leaving, who then leaves from the other school
+function early(s,id,to){const P=s.players(),p=P[id];if(!p)throw Error('That player is no longer in the save.');if(p.team===to)throw Error(p.first+' '+p.last+' is already there.');if(p.tag)throw Error(p.first+' '+p.last+' is already leaving his school.');
+  const M=Object.values(P).filter(x=>x.team===to),L=M.filter(x=>x.tag===3);let come=0;for(const i of s.each('TRAN'))if(!s.get('TRAN',i,'TRYR')&&s.get('TRAN',i,'PTID')===to&&P[s.get('TRAN',i,'PGID')]?.tag===1)come++;
+  if(!L.length||M.filter(x=>!x.tag).length+come>=70)throw Error('That team has no open roster spot.');
+  const b=L.sort((x,y)=>(y.pos===p.pos)-(x.pos===p.pos)||x.ovr-y.ovr||x.id-y.id)[0];return swap(s,id,b.id,true)}
+function swap(s,a,b,leaving){const P=s.players(),A=P[a],B=P[b];if(!A||!B)throw Error('A player in that trade is no longer in the save.');if(A.team===B.team)throw Error('Those players are already teammates.');if(!leaving&&A.pos!==B.pos)throw Error('Both players in a trade must play the same position.');
   const ra=tranRow(s,a),rb=tranRow(s,b);for(const t of PERSON)refs(s,t,[a,b],(i,id)=>{const to=id===a?b:a,v={PGID:to};if(s.T[t].F.TGID)v.TGID=Math.floor(to/70);s.put(t,i,v)});
   const num=(t,want,mine,gone)=>Object.values(P).some(p=>p.team===t&&p.id!==gone&&p.no===want)?mine:want;
-  s.put('PLAY',A.i,{PGID:b,TGID:B.team,POID:a,PJEN:num(B.team,A.no,B.no,b)});s.put('PLAY',B.i,{PGID:a,TGID:A.team,POID:b,PJEN:num(A.team,B.no,A.no,a)});record(s,b,A.team,0,ra);record(s,a,B.team,0,rb);
+  s.put('PLAY',A.i,{PGID:b,TGID:B.team,POID:a,PJEN:num(B.team,A.no,B.no,b)});s.put('PLAY',B.i,{PGID:a,TGID:A.team,POID:b,PJEN:num(A.team,B.no,A.no,a)});record(s,b,A.team,0,ra);if(!leaving)record(s,a,B.team,0,rb);
+  if(A.pos!==B.pos){refs(s,'DCHT',[b],i=>s.del('DCHT',i));return[[a,b],[b,a]]}
   const Q=s.players();for(const t of[A.team,B.team]){const d=[...s.each('DCHT')].filter(i=>s.get('DCHT',i,'TGID')===t&&s.get('DCHT',i,'PPOS')===A.pos).map(i=>[s.get('DCHT',i,'ddep'),i,s.get('DCHT',i,'PGID')]).sort((x,y)=>x[0]-y[0]);
     const o=d.map(x=>x[2]).sort((x,y)=>(Q[x].pos!==A.pos)-(Q[y].pos!==A.pos)||Q[y].ovr-Q[x].ovr);d.forEach((x,k)=>s.put('DCHT',x[1],{PGID:o[k]}))}
   return[[a,b],[b,a]]}
@@ -63,11 +71,11 @@ function move(s,id,to,sit){const P=s.players(),p=P[id];if(!p)throw Error('That p
   const nos=new Set(mates.map(x=>x.no));let no=p.no;if(nos.has(no)||no<1){const R=[...RANGE(p.pos),1,99];no=0;for(let k=0;k<R.length&&!no;k+=2)for(let n=R[k];n<=R[k+1];n++)if(!nos.has(n)){no=n;break}}
   s.put('PLAY',p.i,{PGID:nid,TGID:to,POID:id,PJEN:no});record(s,nid,p.team,sit,tr);return[[id,nid]]}
 /* moves: [{id,last,to,sit}] or [{id,last,swap}] ; returns the new bytes and where each player's ID went */
-function plan(buf,moves,anyWeek){const s=new Save(buf),was=s.bad();if(!anyWeek&&portalWeek(s)&&!roomy(s))throw Error('Players have not left yet. Advance in the game until they do, then save and try again.');if(!anyWeek&&!portalWeek(s))throw Error('The transfer portal is only open during portal week, right after the season.');if([...was].some(x=>/^checksum/.test(x)))throw Error('This save does not pass the game’s own error check, so it was left alone.');
+function plan(buf,moves,anyWeek){const s=new Save(buf),was=s.bad();const soon=!anyWeek&&portalWeek(s)&&!roomy(s);if(soon&&!tagged(s))throw Error('Players have not decided yet. Advance once more in the game, then save and try again.');if(soon&&moves?.some?.(m=>m.swap!=null))throw Error('Trades are not part of the transfer portal.');if(!anyWeek&&!portalWeek(s))throw Error('The transfer portal is only open during portal week, right after the season.');if([...was].some(x=>/^checksum/.test(x)))throw Error('This save does not pass the game’s own error check, so it was left alone.');
   if(!Array.isArray(moves)||!moves.length||moves.length>30)throw Error('Pick between 1 and 30 moves.');
   const now={},org={},at=i=>now[i]??i;const P0=s.players();for(const m of moves){for(const i of[m.id,m.swap].filter(x=>x!=null))if(!P0[i])throw Error('That player is no longer in the save.');if(P0[m.id].last!==m.last)throw Error('The save changed. Pick your moves again.');
     const pro=[];for(const i of s.each('PPRO'))pro.push(s.get('PPRO',i,'PGID'));if([m.id,m.swap].some(i=>i!=null&&pro.includes(at(i))))throw Error('A player who is deciding whether to stay cannot move yet. Finish that stage in the game first.');
-    for(const[f,t]of m.swap!=null?swap(s,at(m.id),at(m.swap)):move(s,at(m.id),m.to,m.sit)){const o=org[f]??f;now[o]=t;(org.next??={})[t]=o}Object.assign(org,org.next);delete org.next}
+    for(const[f,t]of m.swap!=null?swap(s,at(m.id),at(m.swap)):soon?early(s,at(m.id),m.to):move(s,at(m.id),m.to,m.sit)){const o=org[f]??f;now[o]=t;(org.next??={})[t]=o}Object.assign(org,org.next);delete org.next}
   s.seal();const out=new Save(s.b),worse=[...out.bad()].filter(x=>!was.has(x));if(worse.length)throw Error('The result did not pass the save check ('+worse[0]+'). Nothing was changed.');
   const a=Object.keys(P0).length,b=Object.keys(out.players()).length;if(a!==b||s.b.length!==buf.length)throw Error('The result did not pass the save check. Nothing was changed.');
   return{buf:s.b,ids:now}}

@@ -45,7 +45,7 @@ function build(buf){
   w.from=w.teams[coach.PTID]||null;w.fresh=se.SEWN>=se.SEOW&&coach.CTYR===0&&!!w.from&&w.from!==w.t;w.first=coach.CTYR===0&&!!w.from&&w.from!==w.t;
   const T=w.t.TGID;
   w.conf=(R('CONF').find(c=>c.CGID===w.t.CGID)||{}).CNAM||'';
-  w.P={};for(const p of R('PLAY')){w.P[p.PGID]={id:p.PGID,team:p.TGID,first:p.PFNA,last:p.PLNA,name:p.PFNA+' '+p.PLNA,no:p.PJEN,ovr:p.POVR,pos:POS[p.PPOS]||'ATH',yr:p.PYEA,rs:p.PRSD===2,h:p.PHGT,w:p.PWGT+160,st:state(p.RCHD),spd:p.PSPD,awr:p.PAWR,str:p.PSTR,agi:p.PAGI,acc:p.PACC,tag:p.PTYP||0,car:{}}}
+  w.P={};for(const p of R('PLAY')){w.P[p.PGID]={id:p.PGID,team:p.TGID,first:p.PFNA.trim(),last:p.PLNA.trim(),name:p.PFNA.trim()+' '+p.PLNA.trim(),no:p.PJEN,ovr:p.POVR,pos:POS[p.PPOS]||'ATH',yr:p.PYEA,rs:p.PRSD===2,sit:p.PRSD===1,h:p.PHGT,w:p.PWGT+160,st:state(p.RCHD),spd:p.PSPD,awr:p.PAWR,str:p.PSTR,agi:p.PAGI,acc:p.PACC,tag:p.PTYP||0,car:{}}}
   w.size={};for(const p of Object.values(w.P))w.size[p.team]=(w.size[p.team]||0)+1;
   // portal week: the first offseason week, once players have left and rosters have room
   w.wait=se.SEWN===se.SEOW;w.off=w.wait&&Object.keys(w.P).length<Object.keys(w.size).length*66;

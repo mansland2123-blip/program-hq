@@ -27,7 +27,7 @@ A new exe is only needed when `app/boot.js`, Electron or `node_modules` changes:
 - High school results: `HSPG.HSPW` is -1 until played, then `HSAS`/`HSHS` are the away and home scores (confirmed by a known 42-14 home win). No player stats are saved in high school, even for played games. Other schools' records are made up by the game
 - High school players are minors: football, school, family and recruiting talk only
 - Transfer portal: opens the week after the player's last game (his bowl, or week 17 with no bowl), which is the only offseason week RTG gives. Never mid-season, one move a year. The story side is in `rtg/rtgphone.js`
-- `rtg/portal.js` makes the real move: he trades places with a player at his position (a senior first, then the lowest rated), then `LGPL`, `DEID`, `STTM.CFUC` and `TMCO.SLNU` point at the new school. A mid-season version of this swap was played through a full season and an offseason. The portal-week version passes every check here but still needs the user to confirm it in the game
+- `rtg/portal.js` makes the real move: he trades places with a player at his position (a senior first, then the lowest rated), then `LGPL`, `DEID`, `STTM.CFUC` and `TMCO.SLNU` point at the new school. A mid-season version of this swap was played through a full season and an offseason. The user confirmed the portal-week version works in the game. Advancing to the next season after it has not been reported yet
 - Release: `APP=rtg node tool/release.mjs "..."`. New exe: `cd tool && APP=rtg node pack.mjs win32`
 
 ## Rules

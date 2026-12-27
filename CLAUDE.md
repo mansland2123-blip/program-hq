@@ -15,8 +15,12 @@ A new exe is only needed when `app/boot.js`, Electron or `node_modules` changes:
 - `app/main.js` windows, files, settings, keys. `app/updater.js` updates. `app/ai.js` AI providers
 - `app/engine.js` reads the save (TDB database) and builds stories and questions
 - `app/talk.js` conversations and AI prompts. `app/ui.js`, `style.css` screens
-- `app/rtg.js` Road to Glory mode: `W.me` is set when the save has a player career (`LGPL` table) and no user coach. Read only
 - `build.py` makes the optional `app/starter.gz` sample from `save/USR-DATA`. Public builds must not contain it: `PUBLIC=1 node pack.mjs win32`, then attach the zip to a GitHub release
+
+## RTG HQ (separate app)
+- `rtg/` is its own app for Road to Glory careers, with its own version, settings folder and `rtg-update.json`. It started as a copy of `app/`, and changes to one do not reach the other
+- `rtg/rtg.js` is the player side. It only reads saves
+- Release: `APP=rtg node tool/release.mjs "..."`. New exe: `cd tool && APP=rtg node pack.mjs win32`
 
 ## Rules
 - This repository is public. Never commit saves, `starter.gz`, keys or personal details.

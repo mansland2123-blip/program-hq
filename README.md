@@ -73,6 +73,10 @@ Award winners, All-Americans and record holders become Dynasty legends. History 
 
 **Also inside:** every score in order, box scores, polls, the Heisman race, conference standings, coaches on the hot seat, and a record of your climb. It works for head coaches and coordinators, in your team's colors.
 
+## Playing Road to Glory?
+
+**[RTG HQ](rtg/README.md)** is a separate app for your player's career: press conferences, coaches who text you, campus life and a transfer portal that really moves you.
+
 ## Get started
 
 You need a Windows PC, RPCS3 and an NCAA Football 14 dynasty saved at least once.

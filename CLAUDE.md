@@ -29,7 +29,7 @@ A new exe is only needed when `app/boot.js`, Electron or `node_modules` changes:
 - High school players are minors: football, school, family and recruiting talk only
 - Transfer portal: opens the week after the player's last game (his bowl, or week 17 with no bowl), which is the only offseason week RTG gives. Never mid-season, one move a year. The story side is in `rtg/rtgphone.js`
 - `rtg/portal.js` makes the real move: he trades places with a player at his position (a senior first, then the lowest rated), then `LGPL`, `DEID`, `STTM.CFUC` and `TMCO.SLNU` point at the new school. A mid-season version of this swap was played through a full season and an offseason. The user confirmed the portal-week version works in the game. Advancing to the next season after it has not been reported yet
-- Release: `APP=rtg node tool/release.mjs "..."`. New exe: `cd tool && APP=rtg node pack.mjs win32`
+- Release: `APP=rtg node tool/release.mjs "..."`. This writes `rtg-update.json`, and pushing it to `main` ships to RTG HQ users. New exe: `cd tool && APP=rtg PUBLIC=1 node pack.mjs win32`, zipped as `RTG-HQ-Windows.zip` on a release tagged `rtg-vX.Y.Z` with `make_latest=false`, because Program HQ's download link uses the latest release. Update the link in `rtg/README.md`
 
 ## Rules
 - This repository is public. Never commit saves, `starter.gz`, keys or personal details.

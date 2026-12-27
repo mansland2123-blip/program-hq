@@ -27,6 +27,9 @@ const PWORD={QB:'quarterback',HB:'running back',FB:'fullback',WR:'receiver',TE:'
 const ST='Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming'.split(',');
 const YR=['Freshman','Sophomore','Junior','Senior'];
 const state=r=>ST[r>>8]||'';
+// High school scores sit in HSPG as HSAS and HSHS. Which one is the player's school is not confirmed yet:
+// 'side' reads them as away and home, 'mine' as the player's school and the opponent. null leaves the games out.
+let HSCORE=null;
 function build(buf){
   const R=parseTDB(buf),w={};
   const se=R('SEAI')[0],rtg=R('LGPL')[0];let coach=R('COCH').find(c=>c.CFUC===1);
@@ -63,6 +66,7 @@ function build(buf){
   for(const r of R('BDEF'))(def[r.SEWN+'-'+r.SGNM]??=[]).push(r);
   for(const r of R('WQSC'))(qs[r.SEWN+'-'+r.SGNM]??=[]).push(r);
   w.all=R('SCHD');
+  if(hs&&HSCORE)for(const g of w.all){const h=hsG[g.SGNM];if(!h||h.HSPW===-1||![g.GATG,g.GHTG].includes(T))continue;const flip=HSCORE==='mine'&&g.GHTG===T;g.GSTA=2;g.GASC=flip?h.HSHS:h.HSAS;g.GHSC=flip?h.HSAS:h.HSHS}
   const gamesOf=T=>w.all.filter(g=>g.GATG===T||g.GHTG===T).sort((a,b)=>a.SEWN-b.SEWN||a.SGNM-b.SGNM).map(g=>{
     const home=g.GHTG===T,k=g.SEWN+'-'+g.SGNM;let o=w.teams[home?g.GATG:g.GHTG]||{TDNA:'Opponent',TMNA:'opponent',TGID:-1};
     if(hs&&hsG[g.SGNM]){const h=hsN[hsG[g.SGNM][home?'HSPA':'HSPH']];if(h?.HSTC&&h.TGID===o.TGID)o={...o,TDNA:h.HSTC,TMNA:h.TMNC||o.TMNA}}
@@ -76,7 +80,7 @@ function build(buf){
     return G});
   w.games=gamesOf(T);w.gamesOf=gamesOf;
   w.played=w.games.filter(g=>g.done);w.last=w.played.at(-1);w.next=w.games.find(g=>!g.done&&(!w.last||g.wk>w.last.wk));
-  if(hs)w.wkn=w.played.length;w.W=w.played.filter(g=>g.win).length;w.L=w.played.length-w.W;w.rank=w.t.TCRK;
+  if(hs)w.wkn=w.played.length;w.W=w.played.filter(g=>g.win).length;w.L=w.played.length-w.W;if(hs){w.t.TSWI=w.W;w.t.TSLO=w.L}w.rank=w.t.TCRK;
   w.streak=0;for(let i=w.played.length-1;i>=0&&w.played[i].win===w.last.win;i--)w.streak+=w.last.win?1:-1;
   w.hist=R('TSHS').filter(r=>r.TGID===T).map(r=>({y:2013+r.SEYR,w:r.WINS,l:r.LOSE})).sort((a,b)=>a.y-b.y);
   const cur=w.hist.find(h=>h.y===w.year);if(cur){cur.w=w.W;cur.l=w.L}else if(w.played.length)w.hist.push({y:w.year,w:w.W,l:w.L});

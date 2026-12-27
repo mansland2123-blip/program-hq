@@ -105,12 +105,14 @@ const dynFeed=feed;feed=()=>{const F=dynFeed();if(!W.me)return F;const p=me(),g=
 
 /* ---------- screens ---------- */
 const natRank=k=>{const v=me().car[W.yi]?.o?.[k]||0;return v?Object.values(W.P).filter(p=>(p.car[W.yi]?.o?.[k]||0)>v).length+1:0};
-function tiles(){const p=me(),c=p.car[W.yi]||{},o=c.o||{},d=c.d||{},n=x=>(x||0).toLocaleString(),r=k=>{const v=natRank(k);return v?`No. ${v} nationally`:'No games yet'},av=(a,b)=>b?(a/b).toFixed(1):'0.0';
+function hsTiles(){const m=W.me,n=W.played.length,a=k=>(W.played.reduce((s,g)=>s+g[k],0)/n).toFixed(1);
+  return`<div class="kpi">${[['Record',`${W.W}-${W.L}`,`${pl(W.games.length-n,'game')} left`],['Points per game',n?a('us'):'0','Your team'],['Points allowed',n?a('them'):'0','Per game'],['Recruiting',m.to?esc(m.to.TDNA):pl(m.sch.length,'school'),m.to?'Committed':m.sch[0]?`${esc(m.sch[0].t.TDNA)} leads`:'Nobody yet']].map(x=>`<div><span class="mut">${x[0]}</span><div class="big">${x[1]}</div><span class="sm mut">${x[2]}</span></div>`).join('')}</div>`}
+function tiles(){if(W.me.hs)return hsTiles();const p=me(),c=p.car[W.yi]||{},o=c.o||{},d=c.d||{},n=x=>(x||0).toLocaleString(),r=k=>{const v=natRank(k);return v?`No. ${v} nationally`:'No games yet'},av=(a,b)=>b?(a/b).toFixed(1):'0.0';
   const t={qb:()=>[['Passing yards',n(o.saya),r('saya')],['Touchdowns and interceptions',`${o.satd||0} - ${o.sain||0}`,o.saat?`${Math.round(o.sacm/o.saat*100)}% completed`:'No passes yet'],['Rushing yards',n(o.suya),`${o.sutd||0} rushing TD`]],
    rb:()=>[['Rushing yards',n(o.suya),r('suya')],['Yards per carry',av(o.suya,o.suat),pl(o.suat||0,'carry','carries')],['Touchdowns',(o.sutd||0)+(o.sctd||0),`${n(o.scya)} receiving yards`]],
    wr:()=>[['Receiving yards',n(o.scya),r('scya')],['Catches',n(o.scca),`${av(o.scya,o.scca)} yards each`],['Touchdowns',(o.sctd||0)+(o.sutd||0),'This season']],
    df:()=>[['Tackles',(d.sdta||0)+(d.sdht||0),`${d.sdtl||0} for loss`],['Sacks',(d.slsk||0)+(d.slhs||0)/2,'This season'],['Interceptions',d.ssin||0,`${d.sdpd||0} passes broken up`]]}[kind()]?.()||[['Team rushing yards',n(W.played.reduce((s,g)=>s+facts(g).rush,0)),'This season'],['Points per game',W.ppg.toFixed(1),W.played.length?`No. ${W.ppgR} nationally`:'No games yet'],['Record',`${W.W}-${W.L}`,esc(W.conf)]];
-  t.push(W.me.hs?['Recruiting',W.me.to?esc(W.me.to.TDNA):pl(W.me.sch.length,'school'),W.me.to?'Committed':W.me.sch[0]?`${esc(W.me.sch[0].t.TDNA)} leads`:'Nobody yet']:['Depth chart',spot()?p.pos+spot():'Not listed',`${p.ovr} overall${starts()?', starter':''}`]);
+  t.push(['Depth chart',spot()?p.pos+spot():'Not listed',`${p.ovr} overall${starts()?', starter':''}`]);
   return`<div class="kpi">${t.map(x=>`<div><span class="mut">${x[0]}</span><div class="big">${x[1]}</div><span class="sm mut">${x[2]}</span></div>`).join('')}</div>`}
 const NAV2=()=>W.me.hs?RNAV.filter(x=>x[0]!=='nation'):RNAV;
 const RV={

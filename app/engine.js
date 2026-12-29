@@ -38,7 +38,7 @@ function build(buf){
   w.from=w.teams[coach.PTID]||null;w.fresh=se.SEWN>=se.SEOW&&coach.CTYR===0&&!!w.from&&w.from!==w.t;w.first=coach.CTYR===0&&!!w.from&&w.from!==w.t;
   const T=w.t.TGID;
   w.conf=(R('CONF').find(c=>c.CGID===w.t.CGID)||{}).CNAM||'';
-  w.P={};for(const p of R('PLAY')){w.P[p.PGID]={id:p.PGID,team:p.TGID,first:p.PFNA,last:p.PLNA,name:p.PFNA+' '+p.PLNA,no:p.PJEN,ovr:p.POVR,pos:POS[p.PPOS]||'ATH',yr:p.PYEA,rs:p.PRSD===2,h:p.PHGT,w:p.PWGT+160,st:state(p.RCHD),spd:p.PSPD,awr:p.PAWR,str:p.PSTR,agi:p.PAGI,acc:p.PACC,tag:p.PTYP||0,car:{}}}
+  w.P={};for(const p of R('PLAY')){w.P[p.PGID]={id:p.PGID,team:p.TGID,first:p.PFNA,last:p.PLNA,name:p.PFNA+' '+p.PLNA,no:p.PJEN,ovr:p.POVR,pos:POS[p.PPOS]||'ATH',yr:p.PYEA,rs:p.PRSD===2,h:p.PHGT,w:p.PWGT+160,st:state(p.RCHD),spd:p.PSPD,awr:p.PAWR,str:p.PSTR,agi:p.PAGI,acc:p.PACC,tag:p.PTYP||0,x:{thp:p.PTHP,tha:p.PTHA,cth:p.PCTH,tak:p.PTAK,btk:p.PBTK,pbk:p.PPBK,rbk:p.PRBK,ibl:p.PIBL,jmp:p.PJMP,hit:p.PHIT,mcv:p.PMCV,zcv:p.PZCV,bsh:p.PBSH,fmv:p.PFMV,pmv:p.PPMV,rtr:p.PRTR,trf:p.TRAF,kpw:p.PKPR,kac:p.PKAC},car:{}}}
   w.size={};for(const p of Object.values(w.P))w.size[p.team]=(w.size[p.team]||0)+1;
   // portal week: the first offseason week, once players have left and rosters have room
   w.wait=se.SEWN===se.SEOW;w.off=w.wait&&Object.keys(w.P).length<Object.keys(w.size).length*66;
@@ -47,7 +47,7 @@ function build(buf){
   if(w.wait&&!w.off){const g={},stay={};for(const p of Object.values(w.P)){if(p.tag===3)g[p.team]=(g[p.team]||0)+1;if(!p.tag)stay[p.team]=(stay[p.team]||0)+1}
     if(Object.values(g).reduce((a,b)=>a+b,0)>Object.keys(w.size).length*5){w.off=w.early=true;for(const r of R('TRAN'))if(!r.TRYR&&w.P[r.PGID]?.tag===1){w.P[r.PGID].going=r.PTID;stay[r.PTID]=(stay[r.PTID]||0)+1}for(const t in w.size)w.spots[t]=Math.max(0,Math.min(g[t]||0,70-(stay[t]||0)))}}
   w.roster=Object.values(w.P).filter(p=>p.team===T).sort((a,b)=>b.ovr-a.ovr);
-  for(const[tn,k]of[['PSOF','o'],['PSDE','d'],['PSKI','k']])for(const r of R(tn)){const p=w.P[r.PGID];if(p&&(p.team===T||tn==='PSOF')){(p.car[r.SEYR]??={})[k]=r}}
+  for(const[tn,k]of[['PSOF','o'],['PSDE','d'],['PSKI','k']])for(const r of R(tn)){const p=w.P[r.PGID];if(p){(p.car[r.SEYR]??={})[k]=r}}
   const bowls={};for(const b of R('BOWL'))bowls[b.SEWN+'-'+b.SGNM]=b.BNME;w.bowls=bowls;
   const off={},def={},qs={};
   for(const r of R('BOFF'))(off[r.SEWN+'-'+r.SGNM]??=[]).push(r);
@@ -71,6 +71,7 @@ function build(buf){
   const cur=w.hist.find(h=>h.y===w.year);if(cur){cur.w=w.W;cur.l=w.L}else if(w.played.length)w.hist.push({y:w.year,w:w.W,l:w.L});
   w.titles=R('CCHH').filter(r=>r.TGID===T).map(r=>2013+r.SEYR);
   w.heis=R('HEIS').sort((a,b)=>a.HPRK-b.HPRK).map(h=>w.P[h.PGID]).filter(Boolean);
+  w.hAll={};for(const r of R('AAPL'))if(r.SEYR===w.yi&&r.CGID!==w.teams[w.P[r.PGID]?.team]?.CGID)(w.hAll[r.PGID]??=[]).push(`${w.year} All-America`+[' first team',' second team',' freshman team'][r.TTYP]);for(const m of R('MCOV')){const x=/wins the (\d{4}) (.+?)\.?$/.exec(m.MCTX||''),h=x&&w.P[m.PGID]&&(w.hAll[m.PGID]??=[]),l=x&&`${x[1]} ${x[2]} winner`;if(h&&!h.includes(l))h.unshift(l)}
   w.aa={};for(const r of R('AAPL'))if(r.SEYR===w.yi&&w.P[r.PGID]?.team===T)(w.aa[r.PGID]??=[]).push((r.CGID===w.t.CGID?'All-conference':'All-America')+[' first team',' second team',' freshman team'][r.TTYP]);
   w.awards=[];for(const m of R('MCOV')){const x=/wins the (\d{4}) (.+?)\.?$/.exec(m.MCTX||'');if(x&&m.TGID===T&&w.P[m.PGID]&&!w.awards.some(a=>a.n===x[2]))w.awards.push({p:w.P[m.PGID],y:x[1],n:x[2]})}
   w.inj=R('INJY').filter(r=>r.TGID===T&&w.P[r.PGID]).map(r=>({p:w.P[r.PGID],len:r.INJL,wk:r.SEWN}));
@@ -89,8 +90,8 @@ function build(buf){
   // recruiting: board, top schools and class rankings are all from the save
   const rpr={};for(const r of R('RCPR'))rpr[r.PRSI]=r;const brd={};for(const r of R('RECB'))if(r.TGID===T)brd[r.PRSI]=r;const vis={};for(const r of R('RECV'))if(r.TGID===T)vis[r.PRSI]=r;
   const mk=r=>{const q=rpr[r.PRSI],b=brd[r.PRSI],sch=[];if(q)for(let i=1;i<=10;i++){const n=String(i).padStart(2,'0'),t=w.teams[q['PT'+n]];if(t&&q['PS'+n]>0)sch.push({t,s:q['PS'+n]})}
-    return{id:r.PRSI,name:r.PFNA+' '+r.PLNA,first:r.PFNA,last:r.PLNA,pos:POS[r.PPOS]||'ATH',stars:r.RCCB,rk:r.RCRK,prk:r.RCPR,st:state(r.RCHD),h:r.PHGT,w:r.PWGT+160,stage:r.PSTG,sch,us:sch.findIndex(s=>s.t.TGID===T),to:q&&w.teams[q.PTCM]||null,pts:b?b.PPSL:0,ord:b?b.PROR:99,visit:vis[r.PRSI]?.RCWK||0}};
-  const rc=R('RCPT');w.board=rc.filter(r=>brd[r.PRSI]||com[r.PRSI]===T).map(mk).sort((a,b)=>a.ord-b.ord);w.rec={};for(const r of w.board)w.rec[r.id]=r;
+    return{id:r.PRSI,name:r.PFNA+' '+r.PLNA,first:r.PFNA,last:r.PLNA,pos:POS[r.PPOS]||'ATH',stars:r.RCCB,rk:r.RCRK,prk:r.RCPR,st:state(r.RCHD),h:r.PHGT,w:r.PWGT+160,yr:r.PYEA||0,stage:r.PSTG,sch,us:sch.findIndex(s=>s.t.TGID===T),to:q&&w.teams[q.PTCM]||null,pts:b?b.PPSL:0,ord:b?b.PROR:99,visit:vis[r.PRSI]?.RCWK||0}};
+  const rc=R('RCPT');w.rcn={};for(const r of rc){const g=POS[r.PPOS]||'ATH';w.rcn[g]=(w.rcn[g]||0)+1}w.board=rc.filter(r=>brd[r.PRSI]||com[r.PRSI]===T).map(mk).sort((a,b)=>a.ord-b.ord);w.rec={};for(const r of w.board)w.rec[r.id]=r;
   w.prospects=rc.filter(r=>com[r.PRSI]===1023&&r.RCRK<=400).map(mk).sort((a,b)=>a.rk-b.rk);
   w.classes=R('RCTC').filter(r=>r.RCTC>0&&w.teams[r.TGID]).map(r=>({t:w.teams[r.TGID],pts:r.RVRP,n:r.RCTC,s5:r.RC5S,s4:r.RC4S,s3:r.RC3S})).sort((a,b)=>b.pts-a.pts);w.classR=w.classes.findIndex(c=>c.t.TGID===T)+1;
   w.natl=k=>Object.values(w.P).filter(p=>p.car[w.yi]?.o).map(p=>[p,p.car[w.yi].o[k]]).sort((a,b)=>b[1]-a[1]).slice(0,5);

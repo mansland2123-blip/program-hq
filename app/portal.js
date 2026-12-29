@@ -79,12 +79,32 @@ function plan(buf,moves,anyWeek){const s=new Save(buf),was=s.bad();const soon=!a
   s.seal();const out=new Save(s.b),worse=[...out.bad()].filter(x=>!was.has(x));if(worse.length)throw Error('The result did not pass the save check ('+worse[0]+'). Nothing was changed.');
   const a=Object.keys(P0).length,b=Object.keys(out.players()).length;if(a!==b||s.b.length!==buf.length)throw Error('The result did not pass the save check. Nothing was changed.');
   return{buf:s.b,ids:now}}
+/* ---------- coordinators ---------- */
+const COF=['CCID','TGID','COPS','CNID','CFUC','CCWN','CCOL','CTYR'],word=(s,t,i,k)=>{const f=s.T[t].F[k],r=s.row(t,i)+(f.o>>3);return s.b.toString('latin1',r,r+(f.w>>3)).split('\0')[0]};
+function staffs(s){for(const k of['COCH','CONT','CSKL','CPRF'])if(!s.T[k])throw Error('This save is missing its coaching records.');const co={},ct={};for(const i of s.each('COCH')){const o={i};for(const k of COF)o[k]=s.get('COCH',i,k);o.last=word(s,'COCH',i,'CLNM');co[o.CCID]=o}
+  let open=0;for(const i of s.each('CONT')){const id=s.get('CONT',i,'CCID');if(id===NONE)open++;else ct[id]={i,CNID:s.get('CONT',i,'CNID'),TGID:s.get('CONT',i,'TGID'),COPS:s.get('CONT',i,'COPS'),yrs:s.get('CONT',i,'CCYR')}}return{co,ct,open}}
+function badStaff(s){const E=new Set,{co,ct}=staffs(s),J={},N=new Set,sk=new Set,pf=new Set;for(const i of s.each('CSKL'))sk.add(s.get('CSKL',i,'CCID'));for(const i of s.each('CPRF'))pf.add(s.get('CPRF',i,'CCID'));
+  let n=0;for(const i of s.each('CONT')){n++;const c=s.get('CONT',i,'CNID');if(N.has(c))E.add('contract twice '+c);N.add(c)}
+  for(const id in ct){const k=ct[id],c=co[id];if(!c||c.TGID!==k.TGID||c.COPS!==k.COPS||c.CNID!==k.CNID)E.add('contract '+k.CNID)}
+  for(const c of Object.values(co)){if(c.TGID>=1000)continue;const k=c.TGID+':'+c.COPS;if(J[k])E.add('two coaches in one job '+k);J[k]=1;if(!ct[c.CCID])E.add('no contract '+c.CCID);if(!sk.has(c.CCID)||!pf.has(c.CCID))E.add('no coach skills '+c.CCID)}
+  for(const k in J){const t=k.split(':')[0];for(const j of[0,1,2])if(!J[t+':'+j])E.add('open job '+t+':'+j)}E.n=n;return E}
+/* Swap a coordinator the way the game records its own hires: he takes over the job's contract. If he had a job, yours takes that one. */
+function hire(s,job,id){const yr=s.get('SEAI',0,'SEYR'),{co,ct}=staffs(s),me=Object.values(co).find(c=>c.CFUC===1),N=co[id];const O=Object.values(co).find(c=>c.TGID===me.TGID&&c.COPS===job);
+  if(!N||N.CFUC||N.COPS!==job||N.TGID===me.TGID)throw Error('That coach cannot take this job.');if(!O||!ct[O.CCID])throw Error('That job is not set up in the save yet. Advance once more in the game, then save.');const a=ct[O.CCID],b=ct[id];if(N.TGID<1000&&!b)throw Error('That coach has no contract in the save, so he was left alone.');
+  const was=c=>c.TGID<1000&&(c.CCWN+c.CCOL>0||c.CTYR>0)?{PTID:c.TGID,CLTF:c.TGID,PPID:c.COPS,PCTW:c.CCWN,PCTL:c.CCOL}:{},zero={CCBB:0,CCOL:0,CCWN:0,CCYR:0,COCT:0,CCSW:0,CTYR:0};
+  const sign=(c,k)=>{s.put('COCH',c.i,{...was(c),...zero,TGID:k.TGID,CNID:k.CNID,CCFY:yr+Math.max(1,k.yrs),...(c.TGID<1000?{CFRE:3}:{})});s.put('CONT',k.i,{CCID:c.CCID,ROCI:NONE})};
+  sign(N,a);if(b)sign(O,b);else s.put('COCH',O.i,{...was(O),TGID:1023,CNID:1023,CCFY:yr,CFRE:4})}
+function planStaff(buf,list){const s=new Save(buf);if(!portalWeek(s))throw Error('Coordinators can only be hired in the offseason, right after the season.');const was=s.bad();if([...was].some(x=>/^checksum/.test(x)))throw Error('This save does not pass the game’s own error check, so it was left alone.');
+  if(!Array.isArray(list)||!list.length||list.length>2||new Set(list.map(x=>x.job)).size!==list.length||list.some(x=>x.job!==1&&x.job!==2))throw Error('Pick one coach for each job.');
+  const {co,open}=staffs(s),me=Object.values(co).find(c=>c.CFUC===1),b0=badStaff(s);if(!me||me.COPS!==0||me.TGID>=1000)throw Error('Only the head coach picks the coordinators.');if(open||b0.size)throw Error('The game is still filling coaching staffs. Advance once more in the game, then save and try again.');
+  for(const x of list){if(!co[x.id]||co[x.id].last!==x.last)throw Error('The save changed. Pick your coaches again.');hire(s,x.job,x.id)}
+  s.seal();const out=new Save(s.b),b1=badStaff(out),worse=[...out.bad()].filter(x=>!was.has(x)).concat([...b1]);if(worse.length||b1.n!==b0.n||s.b.length!==buf.length)throw Error('The result did not pass the save check ('+(worse[0]||'size')+'). Nothing was changed.');return{buf:s.b}}
 /* ---------- files ---------- */
 const slot=(root,f)=>path.join(root,path.basename(path.dirname(f)).replace(/[^\w.-]/g,'_'));
 const backups=(root,f)=>{const d=slot(root,f);try{return fs.readdirSync(d).filter(n=>/^\d+\.sav$/.test(n)).map(n=>({n,at:+n.slice(0,-4)})).sort((a,b)=>b.at-a.at)}catch{return[]}};
 function backup(root,f,buf){const d=slot(root,f);fs.mkdirSync(d,{recursive:true});let t=Date.now();while(fs.existsSync(path.join(d,t+'.sav')))t++;const p=path.join(d,t+'.sav');fs.writeFileSync(p,buf);if(!fs.readFileSync(p).equals(buf))throw Error('The backup could not be made, so nothing was changed.');for(const x of backups(root,f).slice(20))fs.rmSync(path.join(d,x.n))}
 function write(f,buf){const t=f+'.phq';try{const h=fs.openSync(t,'w');try{fs.writeFileSync(h,buf);fs.fsyncSync(h)}finally{fs.closeSync(h)}fs.renameSync(t,f)}catch(e){try{fs.rmSync(t,{force:true})}catch{}throw Error('Windows would not let the save be changed. Leave the dynasty in the game, then try again.')}if(!fs.readFileSync(f).equals(buf))throw Error('The save did not write correctly. Restore the backup.')}
 const same=(f,m)=>{if(Math.floor(fs.statSync(f).mtimeMs)!==m)throw Error('The game saved again since you picked these. Check your moves and try once more.')};
-function apply(root,f,m,moves){same(f,m);const old=fs.readFileSync(f),r=plan(old,moves);backup(root,f,old);same(f,m);write(f,r.buf);return r.ids}
+function apply(root,f,m,moves,make=plan){same(f,m);const old=fs.readFileSync(f),r=make(old,moves);backup(root,f,old);same(f,m);write(f,r.buf);return r.ids}
 function restore(root,f,n){if(!backups(root,f).some(x=>x.n===n))throw Error('That backup is gone.');const b=fs.readFileSync(path.join(slot(root,f),n));new Save(b);backup(root,f,fs.readFileSync(f));write(f,b)}
-module.exports={Save,plan,apply,restore,backups};
+module.exports={Save,plan,planStaff,badStaff,applyStaff:(r,f,m,l)=>apply(r,f,m,l,planStaff),apply,restore,backups};

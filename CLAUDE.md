@@ -22,6 +22,6 @@ The Road to Glory app is a separate project in `mansland2123-blip/rtg-hq`. Don't
 
 ## Rules
 - This repository is public. Never commit saves, `starter.gz`, keys or personal details.
-- Only `app/portal.js` may change a save: portal week only, backup first, checks before and after. Everything else only reads.
+- Only `app/portal.js` may change a save (transfers and coordinator hires): offseason only, backup first, checks before and after. Everything else only reads.
 - Results come from the save. Never ask the user to type in results.
 - Anything invented (personalities, trust, priorities) is labelled as Program HQ's own.

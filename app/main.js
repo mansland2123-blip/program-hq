@@ -19,8 +19,15 @@ h('pickFile',async()=>{const r=await dialog.showOpenDialog(win,{title:'Open a dy
 h('read',p=>{if(!opened.has(p)&&!saves().some(s=>s.path===p))throw Error('That save is not in your folder.');return fs.promises.readFile(p)});
 const bdir=()=>path.join(app.getPath('userData'),'backups'),mine=p=>{if(!opened.has(p)&&!saves().some(s=>s.path===p))throw Error('That save is not in your folder.')};
 h('transfer',(p,m,mv)=>{try{mine(p);const ids=TP.apply(bdir(),p,m,mv);return{ok:true,ids,m:Math.floor(fs.statSync(p).mtimeMs)}}catch(e){return{ok:false,msg:e.message}}});
+h('staff',(p,m,l)=>{try{mine(p);TP.applyStaff(bdir(),p,m,l);return{ok:true,m:Math.floor(fs.statSync(p).mtimeMs)}}catch(e){return{ok:false,msg:e.message}}});
 h('backups',p=>{mine(p);return TP.backups(bdir(),p)});
 h('restore',(p,n)=>{try{mine(p);TP.restore(bdir(),p,n);return{ok:true}}catch(e){return{ok:false,msg:e.message}}});
+// school logos come from ESPN by team number and stay on this PC, so each one is downloaded once
+const PNG=b=>b.length>100&&b.length<2e6&&b.readUInt32BE(0)===0x89504e47;
+h('logos',async ids=>{const d=path.join(app.getPath('userData'),'logos'),out={};await fs.promises.mkdir(d,{recursive:true}).catch(()=>{});
+  await Promise.all((Array.isArray(ids)?ids:[]).filter(i=>Number.isInteger(i)&&i>0&&i<1e6).slice(0,24).map(async i=>{const f=path.join(d,i+'.png');let b=await fs.promises.readFile(f).catch(()=>null);
+    if(!b||!PNG(b)){b=null;for(const v of['500-dark','500'])try{const r=await fetch(`https://a.espncdn.com/i/teamlogos/ncaa/${v}/${i}.png`,{signal:AbortSignal.timeout(15000)});if(!r.ok)continue;const x=Buffer.from(await r.arrayBuffer());if(PNG(x)){b=x;await fs.promises.writeFile(f,b).catch(()=>{});break}}catch{}}
+    if(b)out[i]='data:image/png;base64,'+b.toString('base64')}));return out});
 h('starter',()=>fs.promises.readFile(path.join(global.PHQ.base,'starter.gz')).catch(()=>null));
 h('setKey',(id,k)=>{if(!AI.PROV[id])return{ok:false,msg:'Unknown provider.'};if(!k){delete cfg.keys[id];if(id==='custom')cfg.base='';store();return{ok:true}}
   if(!safeStorage.isEncryptionAvailable()||(process.platform==='linux'&&safeStorage.getSelectedStorageBackend()==='basic_text'&&!process.env.PHQ_ROOT))return{ok:false,msg:'This computer cannot store the key safely, so it was not saved.'};
@@ -40,6 +47,6 @@ h('restart',()=>{app.relaunch();app.quit()});
 h('ready',()=>{global.PHQ.ready()});
 const front=()=>{if(win){win.isMinimized()&&win.restore();win.focus()}};ipcMain.on('front',front);app.on('second-instance',front);
 app.whenReady().then(()=>{if(process.env.PHQ_ROOT&&process.platform==='linux')safeStorage.setUsePlainTextEncryption(true);Object.assign(cfg,read(path.join(app.getPath('userData'),'folder.json'))||{},read(file())||{});cfg.feed=cfg.feed||'mansland2123-blip/program-hq';if(cfg.key){cfg.keys={...cfg.keys,claude:cfg.key};delete cfg.key}if(cfg.model){cfg.models={...cfg.models,claude:cfg.model};delete cfg.model}store();Menu.setApplicationMenu(null);
-  win=new BrowserWindow({width:1360,height:900,minWidth:760,minHeight:560,title:'Program HQ',icon:path.join(__dirname,'icon.png'),backgroundColor:'#10151a',webPreferences:{preload:path.join(__dirname,'preload.js'),backgroundThrottling:false}});
+  win=new BrowserWindow({width:1440,height:920,minWidth:760,minHeight:560,title:'Program HQ',icon:path.join(__dirname,'icon.png'),backgroundColor:'#0c0d10',webPreferences:{preload:path.join(__dirname,'preload.js'),backgroundThrottling:false}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());win.loadFile(path.join(__dirname,'index.html'))});
 app.on('window-all-closed',()=>app.quit());

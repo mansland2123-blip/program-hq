@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.png" alt="Program HQ: the coaching career NCAA Football 14 never gave you" width="100%"></p>
+<p align="center"><img src="docs/banner.jpg" alt="Program HQ: the coaching career NCAA Football 14 never gave you" width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/mansland2123-blip/program-hq/releases/latest/download/ProgramHQ-Windows.zip"><img src="https://img.shields.io/badge/Download_for_Windows-d8bd6c?style=for-the-badge" alt="Download for Windows"></a>
@@ -14,64 +14,65 @@ You never type in a result. Play or sim, save, and it's all there.
 
 ## What you get
 
-### A desk that knows what matters today
-Your next opponent, who's waiting on you, where your offense ranks, and which recruits are within reach.
+### Your school, front and center
+The whole app takes on your team's colors, with logos, jerseys and a big matchup screen for whoever is next.
 
-![Coach's desk](docs/desk.png)
+![Today](docs/desk.jpg)
+
+### Every player, broken down
+Skill charts against the average at his position, how he could end up, the fight for his job, and his numbers next to the record holders in your dynasty's record book.
+
+![Player page](docs/player.jpg)
+
+<table><tr>
+<td width="50%"><img src="docs/breakdown.jpg" alt="Skill breakdown"></td>
+<td width="50%"><img src="docs/greats.jpg" alt="Against the all-time greats"></td>
+</tr></table>
+
+### Coaches against history
+Put any coach next to Bear Bryant, Nick Saban or Knute Rockne. See who's on pace to pass them, and how long it would take you. Compare any two players or coaches, and map every team by how it scores and defends.
+
+<table><tr>
+<td width="50%"><img src="docs/legends-chart.jpg" alt="Head coaches against the legends"></td>
+<td width="50%"><img src="docs/teammap.jpg" alt="Team map"></td>
+</tr></table>
+
+### Hire your own coordinators
+In the offseason, a head coach picks the staff. Scout every coordinator in the country, call the ones you like, and win them over. Apply the hire and they're on your staff in the game.
+
+![Hiring](docs/hiring.jpg)
+
+### A transfer portal that changes your real dynasty
+During portal week, text players at other schools, find out what they care about and earn a yes. Apply the move, load your dynasty, and they're on the roster. Your save is backed up before every change.
+
+![Transfer portal](docs/portal.jpg)
+
+### Recruits you can talk to
+See your whole board, who leads for each recruit and how soon he'd play at every school after him. Then text him. After signing day, keep track of how each one was recruited and what he became.
+
+<table><tr>
+<td width="50%"><img src="docs/recruiting.jpg" alt="Recruiting board"></td>
+<td width="50%"><img src="docs/recruit.jpg" alt="Recruit page"></td>
+</tr></table>
+
+![Texting a recruit](docs/messages.jpg)
 
 ### Press conferences about what actually happened
 Up to four questions drawn from your real game. Your answers move the locker room, the fans, the media and your boss. Guarantee a win, and it comes back after the game either way.
 
-![Press room](docs/press.png)
+![Press room](docs/press.jpg)
 
-### Recruits you can talk to
-See your whole board, who leads for each recruit and what your roster needs. Then text them. Some want playing time, some want to win, some have heard every pitch.
+### A world that talks back
+Fans, analysts and next week's rival all react to your season. Every account is made up; the games they argue about are yours.
 
-<table><tr>
-<td width="50%"><img src="docs/recruiting.png" alt="Recruiting board"></td>
-<td width="50%"><img src="docs/messages.png" alt="Texting a recruit"></td>
-</tr></table>
+![Social feed](docs/social.jpg)
 
-### A transfer portal that changes your real dynasty
-During portal week, right after the season, bring in any player in the country who fits an open roster spot, or send your own guys out. Apply it, load your dynasty, and they're on the roster in the game. Your save is backed up before every change.
+### Players you never lose touch with
+Award winners, All-Americans and record holders become legends. Look up anyone who played for you, see what he did and where he is now, and text him.
 
-![Transfer portal](docs/portal.png)
+![Legends](docs/legends.jpg)
 
-### Your team on the field, and theirs on film
-Starters laid out in formation, a personality for every player, and a scouting report on whoever is next.
-
-<table><tr>
-<td width="50%"><img src="docs/lineup.png" alt="Starting offense"></td>
-<td width="50%"><img src="docs/scouting.png" alt="Scouting report"></td>
-</tr></table>
-
-### Coaches you can follow for years
-The coach who brought you in takes a bigger job. You find out, and you can keep up with him from then on. Follow anyone in the country and see where they end up. Text the coaches on your staff, and keep everyone you've worked with in your phone.
-
-<table><tr>
-<td width="50%"><img src="docs/coaches.png" alt="Coaches you follow"></td>
-<td width="50%"><img src="docs/news.png" alt="National news"></td>
-</tr></table>
-
-### A first day on campus
-Take a new job and everybody knows it. Meet the press, sit down with your staff, call the players and recruits you inherited. Last season stays with the last staff.
-
-![First day on campus](docs/firstday.png)
-
-### A timeline full of opinions
-The superfan, the worried season ticket holder, the stats account, the retired coach and next week's rival all react to your season. Reply if you dare. Every account is made up; the games they argue about are yours.
-
-![Social feed](docs/social.png)
-
-### A program with a past
-Award winners, All-Americans and record holders become Dynasty legends. History keeps every season, champion and school record, and tells you who's about to break one. Bookmark anything you want to come back to.
-
-<table><tr>
-<td width="50%"><img src="docs/legends.png" alt="Dynasty legends"></td>
-<td width="50%"><img src="docs/history.png" alt="School record book"></td>
-</tr></table>
-
-**Also inside:** every score in order, box scores, polls, the Heisman race, conference standings, coaches on the hot seat, and a record of your climb. It works for head coaches and coordinators, in your team's colors.
+**Also inside:** a first day on campus when you take a new job, coaches you can follow for years, staff and old colleagues in your phone, scouting reports, box scores, polls, the Heisman race, and search for anyone in the country. It works for head coaches and coordinators.
 
 ## Get started
 
@@ -94,18 +95,21 @@ Works with **Claude, OpenAI, Gemini, OpenRouter**, or a local server such as **O
 ## Good questions
 
 **Will it mess up my save?**
-The Transfer portal is the only part that changes a save, and only when you apply moves. It backs up your save first, checks the result, and lets you restore a backup from the portal's **Moves you made** tab. Everything else only reads, so texting a recruit won't change his interest in the game.
+Only two things change a save: the Transfer portal and Hiring, and only when you apply them. Your save is backed up first, the result is checked, and you can restore a backup from the portal's **Moves you made** tab. Everything else only reads, so texting a recruit won't change his interest in the game.
 
-The portal is new and has been tested in the game on one Revamped dynasty. Try it on a copy of your dynasty first.
+Both are new and have been tested in the game on one Revamped dynasty. Try them on a copy of your dynasty first.
 
 **How do I use the transfer portal?**
 It opens for one week, the first week after the season. Save in the game and go back to the **main menu**, apply your moves in Program HQ, then load the dynasty. If you stay in the dynasty, the game's next save wipes out the moves. Transfers use up roster spots, so the game may cut some recruits if you go over.
 
+**How do I hire a coordinator?**
+You need to be the head coach, in the offseason, after other schools have filled their jobs. Go to the **main menu**, apply the hire, then load the dynasty. If you take a coach from another school, your old coordinator goes there in his place.
+
 **What's real and what's made up?**
-Scores, stats, ratings, rankings and recruiting interest come from your save. Personalities, trust, what each recruit cares about and everything anyone says to you are made up. Coaches are characters in your game, not the real people.
+Scores, stats, ratings, rankings and recruiting interest come from your save. The legends' coaching records come from the NCAA record book. Projections, personalities, trust, what each recruit cares about and everything anyone says to you are made up. Coaches are characters in your game, not the real people.
 
 **What leaves my PC?**
-Your save file never does. If you connect an AI, your messages, coach name and facts about your dynasty go to the one you picked. Keys are encrypted on your PC. The app also checks this page for updates.
+Your save file never does. If you connect an AI, your messages, coach name and facts about your dynasty go to the one you picked. Keys are encrypted on your PC. The app also checks this page for updates and downloads team logos from ESPN the first time it needs them.
 
 **How do updates work?**
 The app finds new versions by itself and shows an **Update** button. If an update won't open, it goes back to the version you downloaded.
@@ -115,7 +119,7 @@ It was built with an NCAA Football 14 Revamped dynasty on RPCS3. It's early, so 
 
 ## For tinkerers
 
-It's an Electron app in plain JavaScript. The code is in [`app/`](app), the save reader is in [`app/engine.js`](app/engine.js), and the transfer code is in [`app/portal.js`](app/portal.js).
+It's an Electron app in plain JavaScript. The code is in [`app/`](app), the save reader is in [`app/engine.js`](app/engine.js), and the code that changes saves is in [`app/portal.js`](app/portal.js).
 
 ```
 cd app && npm ci
@@ -125,4 +129,4 @@ PUBLIC=1 node pack.mjs win32
 
 ---
 
-<sub>Program HQ is an unofficial fan project. It isn't affiliated with or endorsed by EA, the NCAA, any school or RPCS3, and it includes no game files. Fonts: Barlow, under the SIL Open Font License.</sub>
+<sub>Program HQ is an unofficial fan project. It isn't affiliated with or endorsed by EA, the NCAA, any school or RPCS3, and it includes no game files. Team names and logos belong to their schools. Font: Archivo, under the SIL Open Font License.</sub>
